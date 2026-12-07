@@ -32,6 +32,7 @@ use CeusMedia\PhpParser\Structure\Traits\CanExtendClass;
 use CeusMedia\PhpParser\Structure\Traits\CanImplement;
 use CeusMedia\PhpParser\Structure\Traits\CanUseTraits;
 use CeusMedia\PhpParser\Structure\Traits\HasAuthors;
+use CeusMedia\PhpParser\Structure\Traits\HasAttributes;
 use CeusMedia\PhpParser\Structure\Traits\HasCategory;
 use CeusMedia\PhpParser\Structure\Traits\HasCopyright;
 use CeusMedia\PhpParser\Structure\Traits\HasDescription;
@@ -45,10 +46,12 @@ use CeusMedia\PhpParser\Structure\Traits\HasNamespace;
 use CeusMedia\PhpParser\Structure\Traits\HasPackage;
 use CeusMedia\PhpParser\Structure\Traits\HasParent;
 use CeusMedia\PhpParser\Structure\Traits\HasTodos;
+use CeusMedia\PhpParser\Structure\Traits\HasTraitUses;
 use CeusMedia\PhpParser\Structure\Traits\HasVersion;
 use CeusMedia\PhpParser\Structure\Traits\MaybeAbstract;
 use CeusMedia\PhpParser\Structure\Traits\MaybeDeprecated;
 use CeusMedia\PhpParser\Structure\Traits\MaybeFinal;
+use CeusMedia\PhpParser\Structure\Traits\MaybeReadonly;
 
 /**
  *	Class Data Class.
@@ -63,6 +66,8 @@ class Class_
 	use CanExtendClass;
 	use CanImplement;
 	use CanUseTraits;
+	use HasAttributes;
+	use HasTraitUses;
 	use HasNamespace;
 	use HasAuthors;
 	use HasCategory;
@@ -80,6 +85,7 @@ class Class_
 	use HasTodos;
 	use MaybeFinal;
 	use MaybeAbstract;
+	use MaybeReadonly;
 	use MaybeDeprecated;
 
 	/** @var	array				$extendedBy		... */
@@ -216,6 +222,8 @@ class Class_
 			$this->setSince( $artefact->getSince() );
 		if( NULL !== $artefact->getVersion() )
 			$this->setVersion( $artefact->getVersion() );
+		foreach( $artefact->getAttributes() as $attribute )
+			$this->addAttribute( $attribute );
 		foreach( $artefact->getCopyrights() as $copyright )
 			$this->setCopyright( $copyright );
 		foreach( $artefact->getAuthors() as $author )
@@ -235,6 +243,13 @@ class Class_
 			$this->setAbstract( $artefact->isAbstract() );
 		if( $artefact->isFinal() )
 			$this->setFinal( $artefact->isFinal() );
+		if( $artefact->isReadonly() )
+			$this->setReadonly( $artefact->isReadonly() );
+		foreach( $artefact->getTraitUses() as $traitUse ){
+			$this->addTraitUse( $traitUse );
+			foreach( $traitUse->getTraits() as $traitName )
+				$this->setUsedTraitName( $traitName );
+		}
 
 		foreach( $artefact->getUsedClasses() as $class )
 			$this->setUsedClass( $class );

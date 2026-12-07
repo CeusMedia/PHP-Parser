@@ -30,10 +30,14 @@ namespace CeusMedia\PhpParser\Structure;
 
 use CeusMedia\PhpParser\Exception\MergeException;
 use CeusMedia\PhpParser\Structure\Traits\HasDescription;
+use CeusMedia\PhpParser\Structure\Traits\HasAccessibility;
+use CeusMedia\PhpParser\Structure\Traits\HasAttributes;
+use CeusMedia\PhpParser\Structure\Traits\HasDefaultExpression;
 use CeusMedia\PhpParser\Structure\Traits\HasLineInFile;
 use CeusMedia\PhpParser\Structure\Traits\HasParent;
 use CeusMedia\PhpParser\Structure\Traits\HasName;
 use CeusMedia\PhpParser\Structure\Traits\HasType;
+use CeusMedia\PhpParser\Structure\Traits\MaybeReadonly;
 
 /**
  *	Function/Method Parameter Data Class.
@@ -47,16 +51,22 @@ use CeusMedia\PhpParser\Structure\Traits\HasType;
  */
 class Parameter_
 {
-	use HasDescription, HasName, HasLineInFile, HasType, HasParent;
+	use HasAccessibility, HasAttributes, HasDefaultExpression, HasDescription, HasName, HasLineInFile, HasType, HasParent, MaybeReadonly;
 
 	/** @var	mixed			$cast			... */
 	protected mixed $cast			= NULL;
+
+	protected ?Type_ $structuredCast	= NULL;
 
 	/** @var	bool			$reference		... */
 	protected bool $reference		= FALSE;
 
 	/** @var	string|NULL		$default		... */
 	protected ?string $default		= NULL;
+
+	protected bool $promoted		= FALSE;
+
+	protected bool $variadic		= FALSE;
 
 	/**
 	 *	Constructor.
@@ -85,6 +95,11 @@ class Parameter_
 		return $this->cast;
 	}
 
+	public function getStructuredCast(): ?Type_
+	{
+		return $this->structuredCast;
+	}
+
 	/**
 	 *	Returns parameter default.
 	 *	@access		public
@@ -105,6 +120,28 @@ class Parameter_
 		return $this->reference;
 	}
 
+	public function isPromoted(): bool
+	{
+		return $this->promoted;
+	}
+
+	public function setPromoted( bool $promoted ): self
+	{
+		$this->promoted	= $promoted;
+		return $this;
+	}
+
+	public function isVariadic(): bool
+	{
+		return $this->variadic;
+	}
+
+	public function setVariadic( bool $variadic ): self
+	{
+		$this->variadic	= $variadic;
+		return $this;
+	}
+
 	/**
 	 *	@param		Parameter_		$parameter
 	 *	@return		self
@@ -119,16 +156,31 @@ class Parameter_
 			$this->setCast( $parameter->getCast() );
 		if( NULL !== $parameter->getDefault() )
 			$this->setDefault( $parameter->getDefault() );
+		if( NULL !== $parameter->getDefaultExpression() )
+			$this->setDefaultExpression( $parameter->getDefaultExpression() );
 		if( NULL !== $parameter->getDescription() )
 			$this->setDescription( $parameter->getDescription() );
+		if( NULL !== $parameter->getAccess() )
+			$this->setAccess( $parameter->getAccess() );
 		if( NULL !== $parameter->getType() )
 			$this->setType( $parameter->getType() );
+		if( NULL !== $parameter->getStructuredType() )
+			$this->setStructuredType( $parameter->getStructuredType() );
+		if( NULL !== $parameter->getStructuredCast() )
+			$this->setStructuredCast( $parameter->getStructuredCast() );
+		foreach( $parameter->getAttributes() as $attribute )
+			$this->addAttribute( $attribute );
 #		if( $parameter->getParent() )
 #			$this->setParent( $parameter->getParent() );
 		if( $parameter->isReference() )
-			$this->setParent( $parameter->getParent() );
+			$this->setReference( TRUE );
+		if( $parameter->isPromoted() )
+			$this->setPromoted( TRUE );
+		if( $parameter->isReadonly() )
+			$this->setReadonly( TRUE );
+		if( $parameter->isVariadic() )
+			$this->setVariadic( TRUE );
 
-		// @todo		$reference	is missing
 		return $this;
 	}
 
@@ -141,6 +193,12 @@ class Parameter_
 	public function setCast( mixed $type ): self
 	{
 		$this->cast	= $type;
+		return $this;
+	}
+
+	public function setStructuredCast( ?Type_ $type ): self
+	{
+		$this->structuredCast	= $type;
 		return $this;
 	}
 

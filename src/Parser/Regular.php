@@ -36,10 +36,12 @@ use CeusMedia\PhpParser\Parser\Doc\Regular as DocParser;
 use CeusMedia\PhpParser\Parser\Doc\Decorator as DocDecorator;
 use CeusMedia\PhpParser\Structure\File_;
 use CeusMedia\PhpParser\Structure\Class_;
+use CeusMedia\PhpParser\Structure\Enum_;
 use CeusMedia\PhpParser\Structure\Interface_;
 use CeusMedia\PhpParser\Structure\Trait_;
+use CeusMedia\PhpParser\Structure\Property_;
+use CeusMedia\PhpParser\Structure\Constant_;
 use CeusMedia\PhpParser\Structure\Variable_;
-use CeusMedia\PhpParser\Structure\Member_;
 use CeusMedia\PhpParser\Structure\Function_;
 use CeusMedia\PhpParser\Structure\Method_;
 use CeusMedia\PhpParser\Structure\Parameter_;
@@ -62,10 +64,11 @@ use CeusMedia\PhpParser\Structure\Return_;
 class Regular
 {
 	protected ?string $namespace		= NULL;
-	protected string $regexClass	= '@^(abstract )?(final )?(interface |class |trait )(\w+)( extends (\w+))?( implements (\w+)(, (\w+))*)?(\s*{)?@i';
+	protected string $regexClass	= '@^(abstract )?(final )?(?:(?:readonly)\s+)?(interface |class |trait |enum )(\w+)(?:\s*:\s*([\w\\\\]+))?( extends (\w+))?( implements (\w+)(, (\w+))*)?(\s*{)?@i';
 	protected string $regexMethod	= '@^(abstract )?(final )?(static )?(protected |private |public )?(static )?function &?\s*(\w+)\((.*)\)(\s*:\s*(\S+))?(\s*{\s*)?;?\s*$@s';
-	protected string $regexParam	= '@^((\S+) )?((&\s*)?\$(\w+))( ?= ?(\S+))?$@s';
-	protected string $regexVariable	= '@^(static\s+)?(protected|private|public|var)\s+(static\s+)?\$(\w+)(\s+=\s+([^(]+))?.*$@';
+	protected string $regexParam	= '@^(?P<modifiers>(?:(?:public|protected|private|readonly)\s+)*)(?:(?P<type>.*?)\s+)?(?P<reference>&\s*)?(?P<variadic>\.\.\.\s*)?\$(?P<name>\w+)(?:\s*=\s*(?P<default>.*))?$@is';
+	protected string $regexVariable	= '@^(?P<modifiers>(?:(?:static|protected|private|public|var|readonly)\s+)+)(?:(?P<type>.*?)\s+)?\$(?P<name>\w+)(?:\s*=\s*(?P<default>.*?))?\s*;?$@i';
+	protected string $regexConstant	= '@^(?:final\s+)?(?:(public|protected|private)\s+)?const\s+(?:(\??[\w\\\\]+(?:[|&][\w?\\\\]+)*)\s+)?(\w+)\s*=\s*(.+);$@';
 	protected string $regexUse		= '@^(use\s+)(.+)$@';
 	protected array $varBlocks		= [];
 	protected array $openBlocks		= [];
@@ -99,7 +102,10 @@ class Regular
 			$content	= Unicoder::convertToUnicode( $content );
 		$this->namespace		= $this->getNamespaceFromFile( $fileName );
 
-		$lines			= explode( "\n", $content );
+		$this->lineNumber	= 0;
+		$this->openBlocks	= [];
+		$this->varBlocks	= [];
+		$lines			= explode( "\n", $this->removeAttributes( $content ) );
 		$fileBlock		= NULL;
 		$openClass		= FALSE;
 		$function		= NULL;
@@ -147,9 +153,6 @@ class Regular
 			}
 			if( !$openClass ){
 				if( 1 === preg_match( $this->regexClass, $line, $matches ) ){
-					$parts	= array_slice( $matches, -1 );
-					while( '' === trim( array_pop( $parts ) ?? '' ) )
-						array_pop( $matches );
 					$class	= $this->parseClassOrInterfaceOrTrait( $file, $matches );
 					$openClass	= TRUE;
 				}
@@ -160,23 +163,19 @@ class Regular
 			}
 			else{
 				if( 1 === preg_match( $this->regexClass, $line, $matches ) ){
-					if( $class instanceof Class_ )
-						$file->addClass( $class );
-					else if( $class instanceof Trait_ )
-						$file->addTrait( $class );
-					else if( $class instanceof Interface_ )
-						$file->addInterface( $class );
+					if( NULL !== $class )
+						$this->addClassToFile( $file, $class );
 					array_unshift( $lines, $line );
 					$this->lineNumber --;
 					$openClass	= FALSE;
-					$level		= self::LEVEL_CLASS_OPEN;
+					$level		= self::LEVEL_START;
 					continue;
 				}
 				if( 1 === preg_match( $this->regexUse, $line, $matches ) ){
 					if( $class instanceof Class_ || $class instanceof Trait_ ){
 						$items	= explode( ',', $matches[2] );
 						foreach( $items as $item )
-							$class->setUsedTraitName( trim( $item ) );
+							$class->setUsedTraitName( rtrim( trim( $item ), ';' ) );
 					}
 					continue;
 				}
@@ -188,7 +187,13 @@ class Regular
 					}
 				}
 				else if( $level <= self::LEVEL_CLASS_OPEN ){
-					if( 1 === preg_match( $this->docParser->regexVariable, $line, $matches ) ){
+					if( $class instanceof Enum_ && 1 === preg_match( '@^case\s+(\w+)(?:\s*=\s*(.+?))?;$@', $line, $matches ) ){
+						$class->setCase( $matches[1], isset( $matches[2] ) ? trim( $matches[2] ) : NULL );
+						continue;
+					}
+					if( ( $class instanceof Class_ || $class instanceof Trait_ || $class instanceof Interface_ ) && 1 === preg_match( $this->regexConstant, $line, $matches ) )
+						$class->setConstant( $this->parseConstant( $class, $matches ) );
+					else if( 1 === preg_match( $this->docParser->regexVariable, $line, $matches ) ){
 						if( NULL !== $class )
 							$this->varBlocks[$class->getName()."::".$matches[2]]	= $this->docParser->parseMember( $matches );
 						else
@@ -196,13 +201,13 @@ class Regular
 					}
 					else if( 1 === preg_match( $this->regexVariable, $line, $matches ) ){
 //						print_m( $this->openBlocks );die;
-						$name		= $matches[4];
+						$name		= $matches['name'];
 						if( NULL !== $class ){
 							$key		= $class->getName()."::".$name;
 							$varBlock	= $this->varBlocks[$key] ?? NULL;
 							$variable	= $this->parseMember( $class, $matches, $varBlock );
 							if( $class instanceof Class_ || $class instanceof Trait_ )
-								$class->setMember( $variable );
+								$class->setProperty( $variable );
 						}
 						else{
 							print( 'Parser Error: found var after class -> not handled yet' );
@@ -218,8 +223,11 @@ class Regular
 			}
 			if( str_ends_with( $line, '{' ) )
 				$level++;
-			if( $level < self::LEVEL_CLASS_OPEN && 1 !== preg_match( $this->regexClass, $line, $matches ) )
+			if( $level < self::LEVEL_CLASS_OPEN && 1 !== preg_match( $this->regexClass, $line, $matches ) ){
+				if( $openClass && NULL !== $class )
+					$this->addClassToFile( $file, $class );
 				$openClass	= FALSE;
+			}
 		}
 		while( $lines );
 
@@ -228,17 +236,22 @@ class Regular
 			foreach( $class->getMethods() as $methodName => $method )
 				if( isset( $functionBody[$methodName] ) )
 					$method->setSourceCode( $functionBody[$methodName] );
-			if( $class instanceof Class_ )
-				$file->addClass( $class );
-			if( $class instanceof Trait_ )
-				$file->addTrait( $class );
-			if( $class instanceof Interface_ )
-				$file->addInterface( $class );
+			$this->addClassToFile( $file, $class );
 		}
 		return $file;
 	}
 
 	//  --  PROTECTED  --  //
+
+	protected function addClassToFile( File_ $file, Class_|Interface_|Trait_ $class ): void
+	{
+		if( $class instanceof Class_ )
+			$file->addClass( $class );
+		else if( $class instanceof Trait_ )
+			$file->addTrait( $class );
+		else if( $class instanceof Interface_ )
+			$file->addInterface( $class );
+	}
 
 	/**
 	 *	Tries to detect namespace declared on head of file.
@@ -265,10 +278,17 @@ class Regular
 	protected function parseClassOrInterfaceOrTrait( File_ $parent, array $matches ): Class_|Interface_|Trait_
 	{
 		switch( strtolower( trim( $matches[3] ) ) ){
+			case 'enum':
+				$artefact	= new Enum_( $matches[4], trim( $matches[5] ?? '' ) ?: NULL );
+				if( '' !== trim( $matches[8] ?? '' ) )
+					foreach( array_slice( $matches, 9 ) as $match )
+						if( 0 !== strlen( trim( $match ) ) && 0 === preg_match( "@^,|{@", trim( $match ) ) )
+							$artefact->setImplementedInterfaceName( trim( $match ) );
+				break;
 			case 'interface':
 				$artefact	= new Interface_( $matches[4] );
-				if( isset( $matches[5] ) )
-					$artefact->setExtendedInterfaceName( $matches[6] );
+				if( '' !== trim( $matches[6] ?? '' ) )
+					$artefact->setExtendedInterfaceName( $matches[7] );
 				break;
 			case 'trait':
 				$artefact	= new Trait_( $matches[4] );
@@ -278,12 +298,12 @@ class Regular
 				break;
 			default:
 				$artefact	= new Class_( $matches[4] );
-				if( isset( $matches[5] ) )
-					$artefact->setExtendedClassName( $matches[6] );
+				if( '' !== trim( $matches[6] ?? '' ) )
+					$artefact->setExtendedClassName( $matches[7] );
 				$artefact->setFinal( (bool) $matches[2] );
 				$artefact->setAbstract( (bool) $matches[1] );
-				if( isset( $matches[7] ) )
-					foreach( array_slice( $matches, 8 ) as $match )
+				if( '' !== trim( $matches[8] ?? '' ) )
+					foreach( array_slice( $matches, 9 ) as $match )
 						if( 0 !== strlen( trim( $match ) ) && 0 === preg_match( "@^,|{@", trim( $match ) ) )
 							$artefact->setImplementedInterfaceName( trim( $match ) );
 				break;
@@ -291,6 +311,8 @@ class Regular
 		$artefact->setNamespace( $this->namespace );
 		$artefact->setParent( $parent );
 		$artefact->setLine( $this->lineNumber );
+		if( $artefact instanceof Class_ )
+			$artefact->setReadonly( 1 === preg_match( '@\breadonly\b@i', $matches[0] ) );
 //		$artefact->setType( $matches[3] );
 		if( [] !== $this->openBlocks ){
 			$this->docDecorator->decorateCodeDataWithDocData( $artefact, array_pop( $this->openBlocks ) );
@@ -318,10 +340,10 @@ class Regular
 		$function->setParent( $parent );
 		$function->setLine( $this->lineNumber );
 		if( isset( $matches[8] ) )
-			$function->setReturn( new Return_( $matches[9] ) );
+			$function->setReturn( new Return_( rtrim( trim( $matches[9] ), ';' ) ) );
 
 		if( '' !== trim( $matches[7] ) ){
-			foreach( explode( ",", $matches[7] ) as $param ){
+			foreach( $this->splitTopLevelCommas( $matches[7] ) as $param ){
 				$param	 = trim( $param );
 				if( 0 === preg_match( $this->regexParam, $param, $matches ) )
 					continue;
@@ -342,24 +364,48 @@ class Regular
 	 *	@param		Class_|Interface_|Trait_	$parent			Parent Class Data Object
 	 *	@param		array						$matches		Matches of RegEx
 	 *	@param		mixed|NULL					$docBlock		Variable data object from Doc Parser
-	 *	@return		Member_
+	 *	@return		Property_
 	 *	@throws		MergeException
 	 */
-	protected function parseMember( Class_|Interface_|Trait_ $parent, array $matches, mixed $docBlock = NULL ): Member_
+	protected function parseMember( Class_|Interface_|Trait_ $parent, array $matches, mixed $docBlock = NULL ): Property_
 	{
-		$variable			= new Member_( $matches[4], NULL, NULL );
+		$variable			= new Property_( $matches['name'] );
 		$variable->setParent( $parent );
 		$variable->setLine( $this->lineNumber );
-		if( isset( $matches[5] ) )
-			$variable->setDefault( preg_replace( "@;$@", "", $matches[6] ) );
-		if( isset( $matches[2] ) && '' !== trim( $matches[2] ) )
-			$variable->setAccess( $matches[2] == "var" ? NULL : $matches[2] );
-		$variable->setStatic( (bool) trim( $matches[3] ) );
+		$modifiers	= preg_split( '/\s+/', trim( $matches['modifiers'] ), -1, PREG_SPLIT_NO_EMPTY ) ?: [];
+		foreach( $modifiers as $modifier ){
+			$modifier	= strtolower( $modifier );
+			if( in_array( $modifier, ['public', 'protected', 'private'], TRUE ) )
+				$variable->setAccess( $modifier );
+			else if( 'var' === $modifier )
+				$variable->setAccess( NULL );
+			else if( 'static' === $modifier )
+				$variable->setStatic();
+			else if( 'readonly' === $modifier )
+				$variable->setReadonly( TRUE );
+		}
+		if( '' !== trim( $matches['type'] ?? '' ) )
+			$variable->setType( trim( $matches['type'] ) );
+		if( isset( $matches['default'] ) && '' !== trim( $matches['default'] ) )
+			$variable->setDefault( preg_replace( '@;$@', '', trim( $matches['default'] ) ) );
 
 		if( $docBlock instanceof Variable_ )
 			if( $docBlock->getName() == $variable->getName() )
 				$variable->merge( $docBlock );
 		return $variable;
+	}
+
+	protected function parseConstant( Class_|Trait_|Interface_ $parent, array $matches ): Constant_
+	{
+		$member	= new Constant_( $matches[3] );
+		$member->setParent( $parent );
+		$member->setLine( $this->lineNumber );
+		$member->setAccess( trim( $matches[1] ?? '' ) ?: 'public' );
+		$member->setFinal( str_starts_with( strtolower( $matches[0] ), 'final ' ) );
+		if( '' !== trim( $matches[2] ?? '' ) )
+			$member->setType( trim( $matches[2] ) );
+		$member->setValue( trim( $matches[4] ) );
+		return $member;
 	}
 
 	/**
@@ -380,17 +426,31 @@ class Regular
 		$method->setFinal( (bool) $matches[2] );
 		$method->setStatic( $matches[3] || $matches[5] );
 
-		$return		= new Return_( $matches[9] ?? 'void' );
+		$return		= new Return_( rtrim( trim( $matches[9] ?? 'void' ), ';' ) );
 		$return->setParent( $method );
 		$method->setReturn( $return );
 
 		if( '' !== trim( $matches[7] ?? '' ) ){
-			$paramList	= [];
-			foreach( explode( ",", $matches[7] ) as $param ){
+			foreach( $this->splitTopLevelCommas( $matches[7] ) as $param ){
 				$param	 = trim( $param );
 				if( in_array( preg_match( $this->regexParam, $param, $matches ), [0, FALSE], TRUE ) )
 					continue;
-				$method->setParameter( $this->parseParameter( $method, $matches ) );
+				$parameter	= $this->parseParameter( $method, $matches );
+				$method->setParameter( $parameter );
+				$parameterName	= $parameter->getName();
+				if( $parameter->isPromoted() && '__construct' === strtolower( $method->getName() ?? '' ) && NULL !== $parameterName && ( $parent instanceof Class_ || $parent instanceof Trait_ ) ){
+					$property	= new Property_( $parameterName );
+					$property->setParent( $parent );
+					$property->setLine( $this->lineNumber );
+					$property->setPromoted();
+					$property->setAccess( $parameter->getAccess() );
+					$property->setReadonly( $parameter->isReadonly() );
+					if( NULL !== $parameter->getCast() )
+						$property->setType( $parameter->getCast() );
+					if( NULL !== $parameter->getDefault() )
+						$property->setDefault( $parameter->getDefault() );
+					$parent->setProperty( $property );
+				}
 			}
 		}
 		if( 0 !== count( $this->openBlocks ) ){
@@ -412,15 +472,87 @@ class Regular
 	 */
 	protected function parseParameter( Function_ $parent, array $matches ): Parameter_
 	{
-		$parameter	= new Parameter_( $matches[5] );
+		$parameter	= new Parameter_( $matches['name'] );
 		$parameter->setParent( $parent );
 		$parameter->setLine( $this->lineNumber );
-		if( '' !== trim( $matches[2] ) )
-			$parameter->setCast( $matches[2] );
-		$parameter->setReference( (bool) $matches[4] );
+		$modifiers	= preg_split( '/\s+/', trim( $matches['modifiers'] ), -1, PREG_SPLIT_NO_EMPTY ) ?: [];
+		foreach( $modifiers as $modifier ){
+			$modifier	= strtolower( $modifier );
+			if( in_array( $modifier, ['public', 'protected', 'private'], TRUE ) )
+				$parameter->setAccess( $modifier );
+			else if( 'readonly' === $modifier )
+				$parameter->setReadonly( TRUE );
+		}
+		$parameter->setPromoted( NULL !== $parameter->getAccess() );
+		if( '' !== trim( $matches['type'] ?? '' ) )
+			$parameter->setCast( trim( $matches['type'] ) );
+		$parameter->setReference( '' !== trim( $matches['reference'] ?? '' ) );
+		$parameter->setVariadic( '' !== trim( $matches['variadic'] ?? '' ) );
 
-		if( isset( $matches[6] ) )
-			$parameter->setDefault( $matches[7] );
+		if( isset( $matches['default'] ) && '' !== trim( $matches['default'] ) )
+			$parameter->setDefault( trim( $matches['default'] ) );
 		return $parameter;
+	}
+
+	protected function removeAttributes( string $content ): string
+	{
+		$tokens	= token_get_all( $content );
+		$result	= '';
+		for( $index = 0; $index < count( $tokens ); $index++ ){
+			$token	= $tokens[$index];
+			if( !is_array( $token ) || T_ATTRIBUTE !== $token[0] ){
+				$result	.= is_array( $token ) ? $token[1] : $token;
+				continue;
+			}
+			$attribute	= $token[1];
+			$depth		= 1;
+			while( 0 < $depth && ++$index < count( $tokens ) ){
+				$part		= $tokens[$index];
+				$attribute	.= is_array( $part ) ? $part[1] : $part;
+				if( is_string( $part ) ){
+					if( '[' === $part )
+						$depth++;
+					else if( ']' === $part )
+						$depth--;
+				}
+			}
+			$result	.= preg_replace( '/[^\r\n]/', ' ', $attribute );
+		}
+		return $result;
+	}
+
+	protected function splitTopLevelCommas( string $parameters ): array
+	{
+		$parts		= [];
+		$start		= 0;
+		$depth		= 0;
+		$quote		= NULL;
+		$escaped	= FALSE;
+		for( $index = 0, $length = strlen( $parameters ); $index < $length; $index++ ){
+			$character	= $parameters[$index];
+			if( NULL !== $quote ){
+				if( $escaped )
+					$escaped	= FALSE;
+				else if( '\\' === $character )
+					$escaped	= TRUE;
+				else if( $quote === $character )
+					$quote	= NULL;
+				continue;
+			}
+			if( in_array( $character, ["'", '"', '`'], TRUE ) ){
+				$quote	= $character;
+				continue;
+			}
+			if( in_array( $character, ['(', '[', '{'], TRUE ) )
+				$depth++;
+			else if( in_array( $character, [')', ']', '}'], TRUE ) )
+				$depth--;
+			else if( ',' === $character && 0 === $depth ){
+				$parts[]	= trim( substr( $parameters, $start, $index - $start ) );
+				$start		= $index + 1;
+			}
+		}
+		$parts[]	= trim( substr( $parameters, $start ) );
+		return $parts;
 	}
 }

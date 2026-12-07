@@ -62,6 +62,8 @@ class Return_
 			$this->setDescription( $return->getDescription() );
 		if( NULL !== $return->getType() )
 			$this->setType( $return->getType() );
+		if( NULL !== $return->getStructuredType() )
+			$this->setStructuredType( $return->getStructuredType() );
 		if( NULL !== $return->getParent() )
 			$this->setParent( $return->getParent() );
 		return $this;

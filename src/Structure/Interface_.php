@@ -30,12 +30,14 @@ namespace CeusMedia\PhpParser\Structure;
 use CeusMedia\PhpParser\Exception\MergeException;
 use CeusMedia\PhpParser\Structure\Traits\CanExtendInterface;
 use CeusMedia\PhpParser\Structure\Traits\HasAuthors;
+use CeusMedia\PhpParser\Structure\Traits\HasAttributes;
 use CeusMedia\PhpParser\Structure\Traits\HasCategory;
 use CeusMedia\PhpParser\Structure\Traits\HasCopyright;
 use CeusMedia\PhpParser\Structure\Traits\HasDescription;
 use CeusMedia\PhpParser\Structure\Traits\HasLinks;
 use CeusMedia\PhpParser\Structure\Traits\HasLicense;
 use CeusMedia\PhpParser\Structure\Traits\HasLineInFile;
+use CeusMedia\PhpParser\Structure\Traits\HasMembers;
 use CeusMedia\PhpParser\Structure\Traits\HasMethods;
 use CeusMedia\PhpParser\Structure\Traits\HasName;
 use CeusMedia\PhpParser\Structure\Traits\HasNamespace;
@@ -57,9 +59,11 @@ class Interface_
 {
 	use CanExtendInterface;
 	use HasNamespace;
+	use HasAttributes;
 	use HasAuthors;
 	use HasCategory;
 	use HasDescription;
+	use HasMembers;
 	use HasMethods;
 	use HasName;
 	use HasParent;
@@ -198,6 +202,10 @@ class Interface_
 			$this->setSince( $artefact->getSince() );
 		if( NULL !== $artefact->getVersion() )
 			$this->setVersion( $artefact->getVersion() );
+		foreach( $artefact->getAttributes() as $attribute )
+			$this->addAttribute( $attribute );
+		foreach( $artefact->getMembers() as $member )
+			$this->setMember( $member );
 		foreach( $artefact->getCopyrights() as $copyright )
 			$this->setCopyright( $copyright );
 		foreach( $artefact->getAuthors() as $author )

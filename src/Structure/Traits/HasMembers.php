@@ -28,6 +28,8 @@ declare(strict_types=1);
 namespace CeusMedia\PhpParser\Structure\Traits;
 
 use CeusMedia\PhpParser\Structure\Member_;
+use CeusMedia\PhpParser\Structure\Constant_;
+use CeusMedia\PhpParser\Structure\Property_;
 use DomainException;
 
 /**
@@ -40,8 +42,14 @@ use DomainException;
  */
 Trait HasMembers
 {
-	/** @var	array		$members		... */
+	/** @var array<string, Member_> */
 	protected array $members		= [];
+
+	/** @var array<string, Property_> */
+	protected array $properties		= [];
+
+	/** @var array<string, Constant_> */
+	protected array $constants		= [];
 
 	/**
 	 *	Returns a member data object by its name.
@@ -59,11 +67,23 @@ Trait HasMembers
 	/**
 	 *	Returns a list of member data objects.
 	 *	@access		public
-	 *	@return		array<Member_>		List of member data objects
+	 *	@return		array<string, Member_>	List of member data objects
 	 */
 	public function getMembers(): array
 	{
 		return $this->members;
+	}
+
+	/** @return array<string, Property_> */
+	public function getProperties(): array
+	{
+		return $this->properties;
+	}
+
+	/** @return array<string, Constant_> */
+	public function getConstants(): array
+	{
+		return $this->constants;
 	}
 
 	/**
@@ -74,7 +94,31 @@ Trait HasMembers
 	 */
 	public function setMember( Member_ $member ): self
 	{
-		$this->members[$member->getName()]	= $member;
+		if( $member instanceof Property_ )
+			return $this->setProperty( $member );
+		if( $member instanceof Constant_ )
+			return $this->setConstant( $member );
+		$name	= $member->getName();
+		unset( $this->properties[$name], $this->constants[$name] );
+		$this->members[$name]	= $member;
+		return $this;
+	}
+
+	public function setProperty( Property_ $property ): self
+	{
+		$name	= $property->getName();
+		unset( $this->constants[$name] );
+		$this->properties[$name]	= $property;
+		$this->members[$name]		= $property;
+		return $this;
+	}
+
+	public function setConstant( Constant_ $constant ): self
+	{
+		$name	= $constant->getName();
+		unset( $this->properties[$name] );
+		$this->constants[$name]	= $constant;
+		$this->members[$name]		= $constant;
 		return $this;
 	}
 }

@@ -30,6 +30,7 @@ namespace CeusMedia\PhpParser\Parser;
 
 use CeusMedia\Common\Alg\Text\Unicoder;
 use CeusMedia\Common\FS\File\Reader as FileReader;
+use CeusMedia\PhpParser\Parser\Regular as RegularParser;
 use CeusMedia\PhpParser\Parser\Doc\Decorator as DocDecorator;
 use CeusMedia\PhpParser\Parser\Doc\Regular as RegularDocParser;
 use CeusMedia\PhpParser\Structure\File_;
@@ -37,7 +38,7 @@ use CeusMedia\PhpParser\Structure\Class_;
 use CeusMedia\PhpParser\Structure\Interface_;
 use CeusMedia\PhpParser\Structure\Trait_;
 use CeusMedia\PhpParser\Structure\Variable_;
-use CeusMedia\PhpParser\Structure\Member_;
+use CeusMedia\PhpParser\Structure\Property_;
 use CeusMedia\PhpParser\Structure\Function_;
 use CeusMedia\PhpParser\Structure\Method_;
 use CeusMedia\PhpParser\Structure\Parameter_;
@@ -75,75 +76,7 @@ class Reflection
 	 */
 	public function parseFile( string $fileName, string $innerPath ): File_
 	{
-		/** @var string $content */
-		$content		= FileReader::load( $fileName );
-		if( !Unicoder::isUnicode( $content ) )
-			$content		= Unicoder::convertToUnicode( $content );
-		$this->namespace	= $this->getNamespaceFromFile( $fileName );
-
-		//  list builtin Classes
-		$listClasses	= get_declared_classes();
-		//  list builtin Interfaces
-		$listInterfaces	= get_declared_interfaces();
-		//  list builtin Interfaces
-		$listTraits	= get_declared_traits();
-		require_once( $fileName );
-		//  get only own Classes
-		$listClasses	= array_diff( get_declared_classes(), $listClasses );
-		//  get only own Interfaces
-		$listInterfaces	= array_diff( get_declared_interfaces(), $listInterfaces );
-		//  get only own Traits
-		$listTraits		= array_diff( get_declared_traits(), $listTraits );
-
-		$file			= new File_;
-		$file->setBasename( basename( $fileName ) );
-		$file->setPathname( substr( str_replace( "\\", "/", $fileName ), strlen( $innerPath ) ) );
-		$file->setUri( str_replace( "\\", "/", $fileName ) );
-		$file->setSourceCode( $content );
-
-		//  --  READING CLASSES  --  //
-		//  count own Classes
-/*		$countClasses	= count( $listClasses );
-		if( $countClasses )
-		{
-			if( $this->verbose )
-				remark( 'Parsing Classes ('.$countClasses.'):'.PHP_EOL );
-			$listClasses	= $this->readFromClassList( $listClasses );
-			$this->application->updateStatus( 'Done.', $countClasses, $countClasses );
-		}
-		foreach( $listClasses as $class )
-			if( $class instanceof Class_ )
-				$file->addClass( $class );
-
-		//  --  READING INTERFACES  --  //
-		//  count own Interfaces
-		$countInterfaces	= count( $listInterfaces );
-		if( $countInterfaces )
-		{
-			if( $this->verbose )
-				print( 'Parsing Interfaces ('.$countInterfaces.'):'.PHP_EOL );
-			$listInterfaces	= $this->readFromClassList( $listInterfaces );
-			$this->application->updateStatus( 'Done.', $countInterfaces, $countInterfaces );
-		}
-		foreach( $listInterfaces as $interface )
-			if( $interface instanceof Interface_ )
-				$file->addInterface( $interface );
-*/
-/*		$functionBody	= [];
-		$lines			= explode( "\n", $content );
-		$fileBlock		= NULL;
-		$openClass		= FALSE;
-		$function		= NULL;
-
-		$level	= 0;
-		$class	= NULL;
-		if( $class )
-		{
-			foreach( $class->getMethods() as $methodName => $method )
-				if( isset( $functionBody[$methodName] ) )
-					$method->setSourceCode( $functionBody[$methodName] );
-		}*/
-		return $file;
+		return ( new RegularParser() )->parseFile( $fileName, $innerPath );
 	}
 
 	/**
@@ -223,9 +156,9 @@ class Reflection
 		return $object;
 	}
 
-	public function readProperty( ReflectionProperty $property ): Member_
+	public function readProperty( ReflectionProperty $property ): Property_
 	{
-		return new Member_( $property->name );
+		return new Property_( $property->name );
 	}
 
 	/**

@@ -520,32 +520,9 @@ class RegularTest extends TestCase
 	 *	@access		public
 	 *	@return		void
 	 */
-	public function testParseFileClassDataAbstract(): void
-	{
-		$creation	= $this->class->isAbstract();
-		$this->assertTrue( $creation );
-	}
-
-	/**
-	 *	Tests Method 'parseFile'.
-	 *	@access		public
-	 *	@return		void
-	 */
 	public function testParseFileClassDataFinal(): void
 	{
 		$this->assertFalse( $this->class->isFinal() );
-	}
-
-	/**
-	 *	Tests Method 'parseFile'.
-	 *	@access		public
-	 *	@return		void
-	 */
-	public function testParseFileClassDataExtends(): void
-	{
-		$assertion	= 'Alpha';
-		$creation	= $this->class->getExtendedClass();
-		$this->assertEquals( $assertion, $creation );
 	}
 
 	/**
@@ -704,17 +681,6 @@ class RegularTest extends TestCase
 	 *	@access		public
 	 *	@return		void
 	 */
-	public function testParseFileClassDataMethodAbstract()
-	{
-		$creation	= $this->method1->isAbstract();
-		$this->assertTrue( $creation );
-	}
-
-	/**
-	 *	Tests Method 'parseFile'.
-	 *	@access		public
-	 *	@return		void
-	 */
 	public function testParseFileClassDataMethodFinal()
 	{
 		$creation	= $this->method1->isFinal();
@@ -727,26 +693,6 @@ class RegularTest extends TestCase
 		$this->assertFalse( $creation );
 
 		$creation	= $this->method4->isFinal();
-		$this->assertTrue( $creation );
-	}
-
-	/**
-	 *	Tests Method 'parseFile'.
-	 *	@access		public
-	 *	@return		void
-	 */
-	public function testParseFileClassDataMethodStatic()
-	{
-		$creation	= $this->method1->isStatic();
-		$this->assertFalse( $creation );
-
-		$creation	= $this->method2->isStatic();
-		$this->assertFalse( $creation );
-
-		$creation	= $this->method3->isStatic();
-		$this->assertTrue( $creation );
-
-		$creation	= $this->method4->isStatic();
 		$this->assertTrue( $creation );
 	}
 

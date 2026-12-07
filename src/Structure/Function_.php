@@ -29,6 +29,7 @@ namespace CeusMedia\PhpParser\Structure;
 
 use CeusMedia\PhpParser\Exception\MergeException;
 use CeusMedia\PhpParser\Structure\Traits\HasAuthors;
+use CeusMedia\PhpParser\Structure\Traits\HasAttributes;
 use CeusMedia\PhpParser\Structure\Traits\HasCategory;
 use CeusMedia\PhpParser\Structure\Traits\HasCopyright;
 use CeusMedia\PhpParser\Structure\Traits\HasDescription;
@@ -36,6 +37,7 @@ use CeusMedia\PhpParser\Structure\Traits\HasLinks;
 use CeusMedia\PhpParser\Structure\Traits\HasLicense;
 use CeusMedia\PhpParser\Structure\Traits\HasLineInFile;
 use CeusMedia\PhpParser\Structure\Traits\HasName;
+use CeusMedia\PhpParser\Structure\Traits\HasNamespace;
 use CeusMedia\PhpParser\Structure\Traits\HasPackage;
 use CeusMedia\PhpParser\Structure\Traits\HasParent;
 use CeusMedia\PhpParser\Structure\Traits\HasTodos;
@@ -53,7 +55,7 @@ use Exception;
  */
 class Function_
 {
-	use HasAuthors, HasCategory, HasDescription, HasName, HasPackage, HasParent, HasLinks, HasLicense, HasCopyright, HasLineInFile, HasVersion, HasTodos, MaybeDeprecated;
+	use HasAuthors, HasAttributes, HasCategory, HasDescription, HasName, HasNamespace, HasPackage, HasParent, HasLinks, HasLicense, HasCopyright, HasLineInFile, HasVersion, HasTodos, MaybeDeprecated;
 
 	/** @var	array		$throws				... */
 	protected array $throws		= [];
@@ -70,9 +72,17 @@ class Function_
 	/** @var	array		$sourceCode		... */
 	protected array $sourceCode	= [];
 
+	protected bool $reference	= FALSE;
+
 	public function __construct( string $name )
 	{
 		$this->setName( $name );
+	}
+
+	public function getNamespacedName(): string
+	{
+		$prefix	= NULL !== $this->getNamespace() ? $this->getNamespace().'\\' : '';
+		return $prefix.( $this->getName() ?? '' );
 	}
 
 	/**
@@ -103,6 +113,17 @@ class Function_
 	public function getSourceCode(): array
 	{
 		return $this->sourceCode;
+	}
+
+	public function isReference(): bool
+	{
+		return $this->reference;
+	}
+
+	public function setReference( bool $reference ): self
+	{
+		$this->reference	= $reference;
+		return $this;
 	}
 
 	/**
@@ -140,6 +161,10 @@ class Function_
 			$this->setSince( $function->getSince() );
 		if( NULL !== $function->getVersion() )
 			$this->setVersion( $function->getVersion() );
+		foreach( $function->getAttributes() as $attribute )
+			$this->addAttribute( $attribute );
+		if( $function->isReference() )
+			$this->setReference( TRUE );
 		if( NULL !== $function->getReturn() )
 			$this->setReturn( $function->getReturn() );
 		foreach( $function->getCopyrights() as $copyright )

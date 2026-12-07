@@ -29,8 +29,12 @@ namespace CeusMedia\PhpParser\Structure;
 
 use CeusMedia\PhpParser\Exception\MergeException;
 use CeusMedia\PhpParser\Structure\Traits\HasAccessibility;
+use CeusMedia\PhpParser\Structure\Traits\HasAttributes;
+use CeusMedia\PhpParser\Structure\Traits\HasDefaultExpression;
 use CeusMedia\PhpParser\Structure\Traits\HasParent;
 use CeusMedia\PhpParser\Structure\Traits\MaybeStatic;
+use CeusMedia\PhpParser\Structure\Traits\MaybeFinal;
+use CeusMedia\PhpParser\Structure\Traits\MaybeReadonly;
 
 /**
  *	Class Member Data Class.
@@ -43,7 +47,11 @@ use CeusMedia\PhpParser\Structure\Traits\MaybeStatic;
 class Member_ extends Variable_
 {
 	use HasAccessibility;
+	use HasAttributes;
+	use HasDefaultExpression;
 	use HasParent;
+	use MaybeFinal;
+	use MaybeReadonly;
 	use MaybeStatic;
 
 	/** @var	string|NULL		$default		... */
@@ -85,10 +93,18 @@ class Member_ extends Variable_
 			throw new MergeException( 'Not merge-able' );
 		if( NULL !== $member->getAccess() )
 			$this->setAccess( $member->getAccess() );
+		foreach( $member->getAttributes() as $attribute )
+			$this->addAttribute( $attribute );
 		if( NULL !== $member->getDefault() )
 			$this->setDefault( $member->getDefault() );
+		if( NULL !== $member->getDefaultExpression() )
+			$this->setDefaultExpression( $member->getDefaultExpression() );
 		if( $member->isStatic() )
 			$this->setStatic( $member->isStatic() );
+		if( $member->isFinal() )
+			$this->setFinal( TRUE );
+		if( $member->isReadonly() )
+			$this->setReadonly( TRUE );
 		return $this;
 	}
 

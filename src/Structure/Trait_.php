@@ -30,6 +30,7 @@ namespace CeusMedia\PhpParser\Structure;
 use CeusMedia\PhpParser\Exception\MergeException;
 use CeusMedia\PhpParser\Structure\Traits\CanUseTraits;
 use CeusMedia\PhpParser\Structure\Traits\HasAuthors;
+use CeusMedia\PhpParser\Structure\Traits\HasAttributes;
 use CeusMedia\PhpParser\Structure\Traits\HasCategory;
 use CeusMedia\PhpParser\Structure\Traits\HasCopyright;
 use CeusMedia\PhpParser\Structure\Traits\HasDescription;
@@ -43,6 +44,7 @@ use CeusMedia\PhpParser\Structure\Traits\HasNamespace;
 use CeusMedia\PhpParser\Structure\Traits\HasPackage;
 use CeusMedia\PhpParser\Structure\Traits\HasParent;
 use CeusMedia\PhpParser\Structure\Traits\HasTodos;
+use CeusMedia\PhpParser\Structure\Traits\HasTraitUses;
 use CeusMedia\PhpParser\Structure\Traits\HasVersion;
 use CeusMedia\PhpParser\Structure\Traits\MaybeDeprecated;
 
@@ -57,6 +59,8 @@ use CeusMedia\PhpParser\Structure\Traits\MaybeDeprecated;
 class Trait_
 {
 	use CanUseTraits;
+	use HasAttributes;
+	use HasTraitUses;
 	use HasNamespace;
 	use HasAuthors;
 	use HasCategory;
@@ -152,6 +156,13 @@ class Trait_
 			$this->setSince( $artefact->getSince() );
 		if( NULL !== $artefact->getVersion() )
 			$this->setVersion( $artefact->getVersion() );
+		foreach( $artefact->getAttributes() as $attribute )
+			$this->addAttribute( $attribute );
+		foreach( $artefact->getTraitUses() as $traitUse ){
+			$this->addTraitUse( $traitUse );
+			foreach( $traitUse->getTraits() as $traitName )
+				$this->setUsedTraitName( $traitName );
+		}
 		foreach( $artefact->getCopyrights() as $copyright )
 			$this->setCopyright( $copyright );
 		foreach( $artefact->getAuthors() as $author )

@@ -80,6 +80,8 @@ class Variable_
 			throw new MergeException( 'Not merge-able' );
 		if( NULL !== $variable->getType() )
 			$this->setType( $variable->getType() );
+		if( NULL !== $variable->getStructuredType() )
+			$this->setStructuredType( $variable->getStructuredType() );
 		if( NULL !== $variable->getDescription() )
 			$this->setDescription( $variable->getDescription() );
 		if( NULL !== $variable->getSince() )

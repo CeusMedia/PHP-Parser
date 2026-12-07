@@ -20,7 +20,8 @@
     "require": {
         "php": "^8.3",
         "ext-zlib": "*",
-        "ceus-media/common": "1.1.* | 1.0.x-dev"
+        "ceus-media/common": "1.1.* | 1.1.x-dev",
+        "nikic/php-parser": "^5.4@stable"
     },
     "require-dev": {
         "ceus-media/doc-creator": "1.1.* | 1.1.x-dev",

@@ -27,6 +27,8 @@ declare(strict_types=1);
  */
 namespace CeusMedia\PhpParser\Structure\Traits;
 
+use CeusMedia\PhpParser\Structure\SourceSpan;
+
 /**
  *	...
  *	@category		Library
@@ -39,6 +41,8 @@ Trait HasLineInFile
 {
 	/** @var	int|string		$line		Line (or range like 1-3) in code */
 	protected int|string $line			= '';
+
+	protected ?SourceSpan $sourceSpan	= NULL;
 
 	/**
 	 *	Returns line (or range like 1-3) in code.
@@ -59,6 +63,17 @@ Trait HasLineInFile
 	public function setLine( int|string $number ): self
 	{
 		$this->line	= $number;
+		return $this;
+	}
+
+	public function getSourceSpan(): ?SourceSpan
+	{
+		return $this->sourceSpan;
+	}
+
+	public function setSourceSpan( ?SourceSpan $sourceSpan ): self
+	{
+		$this->sourceSpan	= $sourceSpan;
 		return $this;
 	}
 }

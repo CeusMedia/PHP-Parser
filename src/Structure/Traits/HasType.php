@@ -27,6 +27,8 @@ declare(strict_types=1);
  */
 namespace CeusMedia\PhpParser\Structure\Traits;
 
+use CeusMedia\PhpParser\Structure\Type_;
+
 /**
  *	...
  *	@category		Library
@@ -40,6 +42,8 @@ Trait HasType
 	/** @var	mixed		$type		... */
 	protected mixed $type			= NULL;
 
+	protected ?Type_ $structuredType	= NULL;
+
 	/**
 	 *	Returns type of structure.
 	 *	@access		public
@@ -48,6 +52,11 @@ Trait HasType
 	public function getType(): mixed
 	{
 		return $this->type;
+	}
+
+	public function getStructuredType(): ?Type_
+	{
+		return $this->structuredType;
 	}
 
 	/**
@@ -59,6 +68,12 @@ Trait HasType
 	public function setType( mixed $type ): self
 	{
 		$this->type	= $type;
+		return $this;
+	}
+
+	public function setStructuredType( ?Type_ $type ): self
+	{
+		$this->structuredType	= $type;
 		return $this;
 	}
 }
