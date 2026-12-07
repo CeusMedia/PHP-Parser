@@ -1,4 +1,4 @@
-## 0.5.1 (Unreleased)
+## 0.5.1 (2026-12-07)
 
 - Add parsing support for PHP 8.3 readonly classes, enums and cases, typed class constants, and constructor property promotion.
 - Capture readonly class/property modifiers and promoted, readonly, and variadic parameter flags in the regular parser.
