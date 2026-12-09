@@ -98,7 +98,7 @@ Trait HasMembers
 			return $this->setProperty( $member );
 		if( $member instanceof Constant_ )
 			return $this->setConstant( $member );
-		$name	= $member->getName();
+		$name	= $member->getName() ?? '';
 		unset( $this->properties[$name], $this->constants[$name] );
 		$this->members[$name]	= $member;
 		return $this;
@@ -106,7 +106,7 @@ Trait HasMembers
 
 	public function setProperty( Property_ $property ): self
 	{
-		$name	= $property->getName();
+		$name	= $property->getName() ?? '';
 		unset( $this->constants[$name] );
 		$this->properties[$name]	= $property;
 		$this->members[$name]		= $property;
@@ -115,7 +115,7 @@ Trait HasMembers
 
 	public function setConstant( Constant_ $constant ): self
 	{
-		$name	= $constant->getName();
+		$name	= $constant->getName() ?? '';
 		unset( $this->properties[$name] );
 		$this->constants[$name]	= $constant;
 		$this->members[$name]		= $constant;

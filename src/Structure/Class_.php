@@ -88,21 +88,22 @@ class Class_
 	use MaybeReadonly;
 	use MaybeDeprecated;
 
-	/** @var	array				$extendedBy		... */
+	/** @var array<string,Class_> */
 	protected array $extendedBy		= [];
 
+	/** @var array<string,Class_|string> */
 	protected array $uses			= [];
 
-	/** @var	array				$usedBy		... */
+	/** @var array<string,Class_|string> */
 	protected array $usedBy			= [];
 
-	/** @var	array				$composedBy		... */
+	/** @var array<string,Class_|string> */
 	protected array $composedBy		= [];
 
-	/** @var	array				$receivedBy		... */
+	/** @var array<string,Class_|Interface_> */
 	protected array $receivedBy		= [];
 
-	/** @var	array				$returnedBy		... */
+	/** @var array<string,Class_|Interface_> */
 	protected array $returnedBy		= [];
 
 	/**
@@ -118,25 +119,25 @@ class Class_
 
 	public function addReceivingClass( Class_ $class ): self
 	{
-		$this->receivedBy[$class->getName()]	= $class;
+		$this->receivedBy[$class->getName() ?? '']	= $class;
 		return $this;
 	}
 
 	public function addReceivingInterface( Interface_ $interface ): self
 	{
-		$this->receivedBy[$interface->getName()]	= $interface;
+		$this->receivedBy[$interface->getName() ?? '']	= $interface;
 		return $this;
 	}
 
 	public function addReturningClass( Class_ $class ): self
 	{
-		$this->returnedBy[$class->getName()]	= $class;
+		$this->returnedBy[$class->getName() ?? '']	= $class;
 		return $this;
 	}
 
 	public function addReturningInterface( Interface_ $interface ): self
 	{
-		$this->returnedBy[$interface->getName()]	= $interface;
+		$this->returnedBy[$interface->getName() ?? '']	= $interface;
 		return $this;
 	}
 
@@ -188,6 +189,7 @@ class Class_
 		return $this->returnedBy;
 	}
 
+	/** @return array<string,Class_|string> */
 	public function getUsedClasses(): array
 	{
 		return $this->uses;
@@ -251,8 +253,12 @@ class Class_
 				$this->setUsedTraitName( $traitName );
 		}
 
-		foreach( $artefact->getUsedClasses() as $class )
-			$this->setUsedClass( $class );
+		foreach( $artefact->getUsedClasses() as $class ){
+			if( $class instanceof Class_ )
+				$this->setUsedClass( $class );
+			else
+				$this->setUsedClassName( $class );
+		}
 
 		//	@todo		members and interfaces missing
 		return $this;
@@ -260,7 +266,7 @@ class Class_
 
 	public function setComposingClass( Class_ $class ): self
 	{
-		$this->composedBy[$class->getName()]	= $class;
+		$this->composedBy[$class->getName() ?? '']	= $class;
 		return $this;
 	}
 
@@ -272,13 +278,13 @@ class Class_
 
 	public function setExtendingClass( Class_ $class ): self
 	{
-		$this->extendedBy[$class->getName()]	= $class;
+		$this->extendedBy[$class->getName() ?? '']	= $class;
 		return $this;
 	}
 
 	public function setUsedClass( Class_ $class ): self
 	{
-		$this->uses[$class->getName()]	= $class;
+		$this->uses[$class->getName() ?? '']	= $class;
 		return $this;
 	}
 
@@ -290,7 +296,7 @@ class Class_
 
 	public function setUsingClass( Class_ $class ): self
 	{
-		$this->usedBy[$class->getName()]	= $class;
+		$this->usedBy[$class->getName() ?? '']	= $class;
 		return $this;
 	}
 

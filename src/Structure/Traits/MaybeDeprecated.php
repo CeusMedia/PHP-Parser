@@ -37,13 +37,13 @@ namespace CeusMedia\PhpParser\Structure\Traits;
  */
 Trait MaybeDeprecated
 {
-	/** @var	array		$deprecations		... */
+	/** @var list<string> */
 	protected array $deprecations		= [];
 
 	/**
 	 *	Returns list of deprecation strings.
 	 *	@access		public
-	 *	@return		array			List of deprecation strings
+	 *	@return		list<string>		List of deprecation strings
 	 */
 	public function getDeprecations(): array
 	{

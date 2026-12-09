@@ -43,7 +43,7 @@ class Namespace_
 
 	public function addConstant( Constant_ $constant ): self
 	{
-		$this->constants[$constant->getName()]	= $constant;
+		$this->constants[$constant->getName() ?? '']	= $constant;
 		$this->declarations[]	= $constant;
 		return $this;
 	}

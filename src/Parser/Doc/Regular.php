@@ -101,23 +101,45 @@ class Regular
 				$entity->license[]	= $this->parseLicense( $matches );
 			else if( 1 === preg_match( "/^\*\s+@(\w+)\s*(.*)$/", $line, $matches ) ){
 				switch( $matches[1] ){
-					case 'implements':
-					case 'deprecated':
-					case 'todo':
-					case 'copyright':
-					case 'see':
-					case 'uses':
-					case 'link':
-						$entity->{$matches[1]}[]	= $matches[2];
-						break;
-					case 'since':
-					case 'version':
-					case 'access':
-					case 'category':
-					case 'package':
-					case 'subpackage':
-						$entity->{$matches[1]}	= $matches[2];
-						break;
+                     case 'implements':
+                         $entity->implements[] = $matches[2];
+                         break;
+                     case 'deprecated':
+                         $entity->deprecated[] = $matches[2];
+                         break;
+                     case 'todo':
+                         $entity->todo[] = $matches[2];
+                         break;
+                     case 'copyright':
+                         $entity->copyright[] = $matches[2];
+                         break;
+                     case 'see':
+                         $entity->see[] = $matches[2];
+                         break;
+                     case 'uses':
+                         $entity->uses[] = $matches[2];
+                         break;
+                     case 'link':
+                         $entity->link[] = $matches[2];
+                         break;
+                     case 'since':
+                         $entity->since = $matches[2];
+                         break;
+                     case 'version':
+                         $entity->version = $matches[2];
+                         break;
+                     case 'access':
+                         $entity->access = $matches[2];
+                         break;
+                     case 'category':
+                         $entity->category = $matches[2];
+                         break;
+                     case 'package':
+                         $entity->package = $matches[2];
+                         break;
+                     case 'subpackage':
+                         $entity->subpackage = $matches[2];
+                         break;
 					default:
 						break;
 				}
@@ -135,7 +157,7 @@ class Regular
 	/**
 	 *	Parses a File/Class License Doc Tag and returns collected Information.
 	 *	@access		public
-	 *	@param		array		$matches		Matches of RegEx
+	 *	@param		array<int|string,string>	$matches	Matches of RegEx
 	 *	@return		License_
 	 */
 	public function parseLicense( array $matches ): License_
@@ -161,7 +183,7 @@ class Regular
 	/**
 	 *	Parses a Class Member Doc Tag and returns collected Information.
 	 *	@access		public
-	 *	@param		array		$matches		Matches of RegEx
+	 *	@param		array<int|string,string>	$matches	Matches of RegEx
 	 *	@return		Member_
 	 */
 	public function parseMember( array $matches ): Member_
@@ -172,7 +194,7 @@ class Regular
 	/**
 	 *	Parses a Function/Method Parameter Doc Tag and returns collected Information.
 	 *	@access		public
-	 *	@param		array		$matches		Matches of RegEx
+	 *	@param		array<int|string,string>	$matches	Matches of RegEx
 	 *	@return		Parameter_
 	 */
 	public function parseParameter( array $matches ): Parameter_
@@ -186,7 +208,7 @@ class Regular
 	/**
 	 *	Parses a Function/Method Return Doc Tag and returns collected Information.
 	 *	@access		public
-	 *	@param		array		$matches		Matches of RegEx
+	 *	@param		array<int|string,string>	$matches	Matches of RegEx
 	 *	@return		Return_
 	 */
 	public function parseReturn( array $matches ): Return_
@@ -200,7 +222,7 @@ class Regular
 	/**
 	 *	Parses a Function/Method Throws Doc Tag and returns collected Information.
 	 *	@access		public
-	 *	@param		array		$matches		Matches of RegEx
+	 *	@param		array<int|string,string>	$matches	Matches of RegEx
 	 *	@return		Throws_
 	 */
 	public function parseThrows( array $matches ): Throws_
@@ -214,7 +236,7 @@ class Regular
 	/**
 	 *	Parses a Function/Method Trigger Doc Tag and returns collected Information.
 	 *	@access		public
-	 *	@param		array		$matches		Matches of RegEx
+	 *	@param		array<int|string,string>	$matches	Matches of RegEx
 	 *	@return		Trigger_
 	 */
 	public function parseTrigger( array $matches ): Trigger_
@@ -228,7 +250,7 @@ class Regular
 	/**
 	 *	Parses a Class Varible Doc Tag and returns collected Information.
 	 *	@access		public
-	 *	@param		array		$matches		Matches of RegEx
+	 *	@param		array<int|string,string>	$matches	Matches of RegEx
 	 *	@return		Variable_
 	 */
 	public function parseVariable( array $matches ): Variable_

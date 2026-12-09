@@ -39,13 +39,13 @@ use CeusMedia\PhpParser\Structure\License_;
  */
 Trait HasLicense
 {
-	/** @var	array		$licenses		... */
+	/** @var list<License_> */
 	protected array $licenses		= [];
 
 	/**
 	 *	Returns list of licenses.
 	 *	@access		public
-	 *	@return		array			List of licenses
+	 *	@return		list<License_>		List of licenses
 	 */
 	public function getLicenses(): array
 	{

@@ -37,13 +37,13 @@ namespace CeusMedia\PhpParser\Structure\Traits;
  */
 Trait HasTodos
 {
-	/** @var	array		$todos		... */
+	/** @var list<string> */
 	protected array $todos		= [];
 
 	/**
 	 *	Returns list of todos.
 	 *	@access		public
-	 *	@return		array		List of todos
+	 *	@return		list<string>	List of todos
 	 */
 	public function getTodos(): array
 	{

@@ -74,22 +74,22 @@ class File_
 
 /*	protected $usedClasses	= [];*/
 
-	/** @var	array<Function_>		$functions		... */
+	/** @var array<string,Function_> */
 	protected array $functions		= [];
 
-	/** @var	array<Class_>		$classes		... */
+	/** @var array<string,Class_> */
 	protected array $classes		= [];
 
 	/** @var array<string, Class_> */
 	protected array $classesByNamespacedName	= [];
 
-	/** @var	array<Interface_>		$interfaces		... */
+	/** @var array<string,Interface_> */
 	protected array $interfaces		= [];
 
 	/** @var array<string, Interface_> */
 	protected array $interfacesByNamespacedName	= [];
 
-	/** @var	array<Trait_>		$traits			... */
+	/** @var array<string,Trait_> */
 	protected array $traits			= [];
 
 	/** @var array<string, Trait_> */
@@ -116,7 +116,7 @@ class File_
 
 	public function addClass( Class_ $class ): self
 	{
-		$this->classes[$class->getName()]	= $class;
+		$this->classes[$class->getName() ?? '']	= $class;
 		$this->classesByNamespacedName[$class->getNamespacedName()]	= $class;
 		$this->declarations[]	= $class;
 		return $this;
@@ -124,7 +124,7 @@ class File_
 
 	public function addInterface( Interface_ $interface ): self
 	{
-		$this->interfaces[$interface->getName()]	= $interface;
+		$this->interfaces[$interface->getName() ?? '']	= $interface;
 		$this->interfacesByNamespacedName[$interface->getNamespacedName()]	= $interface;
 		$this->declarations[]	= $interface;
 		return $this;
@@ -132,7 +132,7 @@ class File_
 
 	public function addTrait( Trait_ $trait ): self
 	{
-		$this->traits[$trait->getName()]	= $trait;
+		$this->traits[$trait->getName() ?? '']	= $trait;
 		$this->traitsByNamespacedName[$trait->getNamespacedName()]	= $trait;
 		$this->declarations[]	= $trait;
 		return $this;
@@ -222,6 +222,7 @@ class File_
 		return $this->functionsByNamespacedName;
 	}
 
+	/** @return array<string,Function_> */
 	public function getFunctions(): array
 	{
 		return $this->functions;
@@ -358,7 +359,7 @@ class File_
 
 	public function setFunction( Function_ $function ): self
 	{
-		$this->functions[$function->getName()]	= $function;
+		$this->functions[$function->getName() ?? '']	= $function;
 		$this->functionsByNamespacedName[$function->getNamespacedName()]	= $function;
 		$this->declarations[]	= $function;
 		return $this;
@@ -366,7 +367,7 @@ class File_
 
 	public function addConstant( Constant_ $constant, ?string $namespace = NULL ): self
 	{
-		$name	= $constant->getName();
+		$name	= $constant->getName() ?? '';
 		$namespacedName	= NULL !== $namespace && '' !== $namespace ? $namespace.'\\'.$name : $name;
 		$this->constants[$name]	= $constant;
 		$this->constantsByNamespacedName[$namespacedName]	= $constant;

@@ -45,7 +45,7 @@ Trait CanExtendInterface
 	/**
 	 *	Returns extended interface, it set so.
 	 *	@access		public
-	 *	@return		Interface_|string|NULL>					Extended interface
+	 *	@return		Interface_|string|NULL				Extended interface
 	 */
 	public function getExtendedInterface(): Interface_|string|NULL
 	{

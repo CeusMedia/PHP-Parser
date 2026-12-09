@@ -1,8 +1,8 @@
 # PHP-Parser
 
-![Branch](https://img.shields.io/badge/Branch-0.5.x-blue?style=flat-square)
-![Release](https://img.shields.io/badge/Release-0.5.1-blue?style=flat-square)
-![PHP version](https://img.shields.io/badge/PHP-%5E8.3-blue?style=flat-square&color=777BB4)
+![Branch](https://img.shields.io/badge/Branch-0.6.x-blue?style=flat-square)
+![Release](https://img.shields.io/badge/Release-0.6.0-blue?style=flat-square)
+![PHP version](https://img.shields.io/badge/PHP-%5E8.5-blue?style=flat-square&color=777BB4)
 ![PHPStan level](https://img.shields.io/badge/PHPStan_level-6-darkgreen?style=flat-square)
 [![License](https://img.shields.io/packagist/l/ceus-media/php-parser.svg?style=flat-square)](https://packagist.org/packages/ceus-media/php-parser)
 
@@ -31,7 +31,7 @@ PHP parser (and renderer) written in PHP
 - a parser to read PHP
 	- as string or file into a tree structure
 	- offers two parsing strategies that both build the `Structure` model and do not execute the source:
-		- **AST (`Parser::STRATEGY_AST`, recommended):** uses `nikic/php-parser` to parse syntax and map named classes, interfaces, traits, enums, functions, methods, properties, and constants. It preserves namespace scopes and imports (including grouped imports and aliases), attributes, declaration modifiers, trait-use adaptations, structured types and expressions, source spans, and declaration order. Its output supports FQCN lookups and project-wide linking with `SymbolTable`. It maps declarations rather than arbitrary statements: function and method bodies are not exposed as structured statement trees, and closures and anonymous classes are not collected as declarations.
+		- **AST (`Parser::STRATEGY_AST`, recommended):** uses `nikic/php-parser` 5.10 to parse PHP 8.5 syntax and map named classes, interfaces, traits, enums, functions, methods, properties, and constants. It preserves namespace scopes and imports (including grouped imports and aliases), attributes, declaration modifiers, trait-use adaptations, structured types and expressions, source spans, and declaration order. Its output supports FQCN lookups and project-wide linking with `SymbolTable`. It maps declarations rather than arbitrary statements: function and method bodies are not exposed as structured statement trees, and closures and anonymous classes are not collected as declarations.
 		- **Regular (`Parser::STRATEGY_REGULAR`, default):** the legacy line- and regular-expression-based parser for common class-like declarations, functions, methods, properties, constants, and parameters. It handles selected PHP 8.3 features, including enums and cases, typed class constants, `readonly` class/property modifiers, and constructor property-promotion flags. It is a partial parser: it does not preserve attributes, namespace scopes/import aliases, trait-use adaptations, structured types/expressions, or AST source spans and should not be treated as feature-equivalent to the AST strategy.
 	- `Parser::STRATEGY_REFLECTION` is retained for compatibility; `parseFile()` delegates to the regular parser rather than loading or executing the source file
 	- existing type and value string getters remain available alongside structured accessors where the AST strategy provides them
@@ -102,5 +102,9 @@ use CeusMedia\PhpParser\Parser;
 $file = (new Parser())->parseFile(__DIR__ . '/Example.php');
 $example = $file->getClasses()['Example'];
 ```
+
+### Development setup
+
+On the `0.6.x` branch, install development dependencies with `composer run-script dev:install-quiet`. The script sets the Composer root version expected by the development-only DocCreator dependency.
 
 `SymbolTable` accepts parsed `File_` objects and resolves names to the corresponding structure objects. Its lookup methods return `null` for missing or duplicate fully qualified declarations; contextual `self` and `parent` resolve against their declaration, while `static` denotes the lexical class in this model.

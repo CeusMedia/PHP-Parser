@@ -1,3 +1,9 @@
+## 0.6.0 (Unreleased)
+
+- Require PHP 8.5 and update the parser/runtime dependencies for the PHP 8.5 branch.
+- Update `nikic/php-parser` to 5.10 and CeusMedia Common and DocCreator to 1.2.
+- Upgrade PHPUnit to 12.5 for the PHP 8.5 test runtime and PHPStan to 2.x.
+
 ## 0.5.1 (2026-12-07)
 
 - Add parsing support for PHP 8.3 readonly classes, enums and cases, typed class constants, and constructor property promotion.

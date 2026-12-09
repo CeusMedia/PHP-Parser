@@ -37,13 +37,13 @@ namespace CeusMedia\PhpParser\Structure\Traits;
  */
 Trait HasCopyright
 {
-	/** @var	array		$copyright		... */
+	/** @var list<string> */
 	protected array $copyright	= [];
 
 	/**
 	 *	Returns copyright notes.
 	 *	@access		public
-	 *	@return		array			Copyright notes
+	 *	@return		list<string>		Copyright notes
 	 */
 	public function getCopyrights(): array
 	{

@@ -18,17 +18,17 @@
         "jabber": "cwuerker@ceusmedia.de"
     },
     "require": {
-        "php": "^8.3",
+        "php": "^8.5",
         "ext-zlib": "*",
-        "ceus-media/common": "1.1.* | 1.1.x-dev",
-        "nikic/php-parser": "^5.4@stable"
+        "ceus-media/common": "1.2.* | 1.2.x-dev",
+        "nikic/php-parser": "^5.10@stable"
     },
     "require-dev": {
-        "ceus-media/doc-creator": "1.1.* | 1.1.x-dev",
-        "phpunit/phpunit": "10.*",
-        "phpstan/phpstan": "1.*",
-        "phpstan/phpstan-strict-rules": "1.*",
-        "php-parallel-lint/php-parallel-lint": "^1.3 | dev-master"
+        "ceus-media/doc-creator": "1.2.* | 1.2.x-dev",
+        "phpunit/phpunit": "^12.5",
+        "phpstan/phpstan": "^2.0@stable",
+        "phpstan/phpstan-strict-rules": "^2.0@stable",
+        "php-parallel-lint/php-parallel-lint": "^1.4"
     },
     "minimum-stability": "dev",
     "autoload": {
@@ -39,18 +39,18 @@
     },
     "scripts": {
         "dev:all": [
-            "@dev:install",
+            "@dev:install-quiet",
             "@dev:test-syntax",
             "@dev:phpstan",
             "@dev:phpunit",
             "@dev:create-docs"
         ],
         "dev:create-docs": [
-            "@dev:install",
+            "@dev:install-quiet",
             "php vendor/ceus-media/doc-creator/doc-creator.php --config-file=util/doc-creator.xml"
         ],
-        "dev:install-quiet": "composer install --quiet",
-        "dev:update-quiet": "composer update --quiet",
+        "dev:install-quiet": "COMPOSER_ROOT_VERSION=dev-master COMPOSER_PROCESS_TIMEOUT=1800 composer install --prefer-dist --quiet",
+        "dev:update-quiet": "COMPOSER_ROOT_VERSION=dev-master COMPOSER_PROCESS_TIMEOUT=1800 composer update --prefer-dist --quiet",
         "dev:phpunit": [
             "@dev:install-quiet",
             "XDEBUG_MODE=coverage php vendor/bin/phpunit --configuration util/phpunit.xml --testsuite units"
@@ -82,9 +82,7 @@
     },
     "scripts-descriptions": {
         "dev:create-docs": "Create API documentation",
-        "dev:install": "Installs project dependencies for Development stage",
-        "dev:update": "Updates project dependencies for Development stage",
-        "dev:unit": "Run unit tests",
+        "dev:phpunit": "Run unit tests",
         "dev:phpstan": "Validate codebase with PHPStan",
         "dev:phpstan-clear": "Clear PHPStan cache",
         "dev:phpstan-save": "Store current results in ignore list",

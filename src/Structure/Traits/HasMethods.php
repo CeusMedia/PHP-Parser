@@ -41,7 +41,7 @@ use RuntimeException;
  */
 Trait HasMethods
 {
-	/** @var	array<Method_>		$methods		... */
+	/** @var array<string,Method_> $methods */
 	protected array $methods		= [];
 
 	/**
@@ -74,16 +74,19 @@ Trait HasMethods
 	/**
 	 *	Returns a list of method data objects.
 	 *	@access		public
-	 *	@return		array<Method_>		List of method data objects
+	 *	@return		array<string,Method_>	List of method data objects
 	 */
 	public function getMethods( bool $withMagics = TRUE ): array
 	{
 		if( $withMagics )
 			return $this->methods;
 		$methods	= [];
-		foreach( $this->methods as $method )
-			if( !str_starts_with( $method->getName() ?? '', '__' ) )
-				$methods[$method->getName()]	= $method;
+		foreach( $this->methods as $method ){
+			$name	= $method->getName();
+			if( NULL === $name || str_starts_with( $name, '__' ) )
+				continue;
+			$methods[$name]	= $method;
+		}
 		return $methods;
 	}
 

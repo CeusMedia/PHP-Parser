@@ -39,7 +39,7 @@ use CeusMedia\PhpParser\Structure\Interface_;
  */
 Trait CanImplement
 {
-	/** @var	array<string,Interface_|string>		$links		... */
+	/** @var array<string,Interface_|string> */
 	protected array $implements		= [];
 
 	/**
@@ -98,7 +98,7 @@ Trait CanImplement
 	 */
 	public function setImplementedInterface( Interface_ $interface ): static
 	{
-		$this->implements[$interface->getName()]	= $interface;
+		$this->implements[$interface->getName() ?? '']	= $interface;
 		return $this;
 	}
 

@@ -39,6 +39,7 @@ use RuntimeException;
  */
 class Package_ extends Category_
 {
+	/** @var array<string,File_> */
 	protected array $files	= [];
 
 	/**
@@ -51,6 +52,7 @@ class Package_ extends Category_
 		throw new RuntimeException( "File '$name' is unknown" );
 	}
 
+	/** @return array<string,File_> */
 	public function getFiles(): array
 	{
 		return $this->files;

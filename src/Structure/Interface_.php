@@ -76,22 +76,22 @@ class Interface_
 	use HasTodos;
 	use MaybeDeprecated;
 
-	/** @var	array			$implementedBy		... */
+	/** @var array<string,Class_|string> */
 	protected array $implementedBy	= [];
 
-	/** @var	array			$extendedBy		... */
+	/** @var array<string,Interface_|string> */
 	protected array $extendedBy		= [];
 
-	/** @var	array			$usedBy		... */
+	/** @var array<string,Class_|string> */
 	protected array $usedBy			= [];
 
-	/** @var	array			$composedBy		... */
+	/** @var array<string,Class_|string> */
 	protected array $composedBy		= [];
 
-	/** @var	array			$receivedBy		... */
+	/** @var array<string,Class_|Interface_> */
 	protected array $receivedBy		= [];
 
-	/** @var	array			$returnedBy		... */
+	/** @var array<string,Class_|Interface_> */
 	protected array $returnedBy		= [];
 
 	/**
@@ -107,25 +107,25 @@ class Interface_
 
 	public function addReceivingClass( Class_ $class ): self
 	{
-		$this->receivedBy[$class->getName()]	= $class;
+		$this->receivedBy[$class->getName() ?? '']	= $class;
 		return $this;
 	}
 
 	public function addReceivingInterface( Interface_ $interface ): self
 	{
-		$this->receivedBy[$interface->getName()]	= $interface;
+		$this->receivedBy[$interface->getName() ?? '']	= $interface;
 		return $this;
 	}
 
 	public function addReturningClass( Class_ $class ): self
 	{
-		$this->returnedBy[$class->getName()]	= $class;
+		$this->returnedBy[$class->getName() ?? '']	= $class;
 		return $this;
 	}
 
 	public function addReturningInterface( Interface_ $interface ): self
 	{
-		$this->returnedBy[$interface->getName()]	= $interface;
+		$this->returnedBy[$interface->getName() ?? '']	= $interface;
 		return $this;
 	}
 
@@ -227,7 +227,7 @@ class Interface_
 
 	public function setComposingClass( Class_ $class ): self
 	{
-		$this->composedBy[$class->getName()]	= $class;
+		$this->composedBy[$class->getName() ?? '']	= $class;
 		return $this;
 	}
 
@@ -239,7 +239,7 @@ class Interface_
 
 	public function setExtendingInterface( Interface_ $interface ): self
 	{
-		$this->extendedBy[$interface->getName()]	= $interface;
+		$this->extendedBy[$interface->getName() ?? '']	= $interface;
 		return $this;
 	}
 
@@ -251,7 +251,7 @@ class Interface_
 
 	public function setImplementingClass( Class_ $class ): self
 	{
-		$this->implementedBy[$class->getName()]	= $class;
+		$this->implementedBy[$class->getName() ?? '']	= $class;
 		return $this;
 	}
 
@@ -263,7 +263,7 @@ class Interface_
 
 	public function setUsingClass( Class_ $class ): self
 	{
-		$this->usedBy[$class->getName()]	= $class;
+		$this->usedBy[$class->getName() ?? '']	= $class;
 		return $this;
 	}
 

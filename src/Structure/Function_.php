@@ -57,19 +57,19 @@ class Function_
 {
 	use HasAuthors, HasAttributes, HasCategory, HasDescription, HasName, HasNamespace, HasPackage, HasParent, HasLinks, HasLicense, HasCopyright, HasLineInFile, HasVersion, HasTodos, MaybeDeprecated;
 
-	/** @var	array		$throws				... */
+	/** @var list<Throws_> */
 	protected array $throws		= [];
 
-	/** @var	array		$triggers			... */
+	/** @var list<Trigger_> */
 	protected array $triggers		= [];
 
-	/** @var	array		$param				... */
+	/** @var array<string,Parameter_> */
 	protected array $param		= [];
 
 	/** @var	Return_|NULL	$return			... */
 	protected ?Return_ $return		= NULL;
 
-	/** @var	array		$sourceCode		... */
+	/** @var list<string> */
 	protected array $sourceCode	= [];
 
 	protected bool $reference	= FALSE;
@@ -88,7 +88,7 @@ class Function_
 	/**
 	 *	Returns list of parameter data objects.
 	 *	@access		public
-	 *	@return		array			List of parameter data objects
+	 *	@return		array<string,Parameter_>	List of parameter data objects
 	 */
 	public function getParameters(): array
 	{
@@ -108,7 +108,7 @@ class Function_
 	/**
 	 *	Returns method source code.
 	 *	@access		public
-	 *	@return		array			Method source code (multiline string)
+	 *	@return		list<string>		Method source code (multiline string)
 	 */
 	public function getSourceCode(): array
 	{
@@ -129,7 +129,7 @@ class Function_
 	/**
 	 *	Returns list of thrown exceptions.
 	 *	@access		public
-	 *	@return		array			List of thrown exceptions
+	 *	@return		list<Throws_>		List of thrown exceptions
 	 */
 	public function getThrows(): array
 	{
@@ -139,7 +139,7 @@ class Function_
 	/**
 	 *	Returns list of triggers.
 	 *	@access		public
-	 *	@return		array			List of triggers
+	 *	@return		list<Trigger_>		List of triggers
 	 */
 	public function getTriggers(): array
 	{
@@ -198,7 +198,7 @@ class Function_
 	 */
 	public function setParameter( Parameter_ $parameter ): static
 	{
-		$this->param[$parameter->getName()]	= $parameter;
+		$this->param[$parameter->getName() ?? '']	= $parameter;
 		return $this;
 	}
 
@@ -217,7 +217,7 @@ class Function_
 	/**
 	 *	Sets method source code.
 	 *	@access		public
-	 *	@param		array			$soureCode	Method source code (multiline string)
+	 *	@param		list<string>		$soureCode	Method source code (multiline string)
 	 *	@return		static
 	 */
 	public function setSourceCode( array $soureCode ): static

@@ -39,11 +39,8 @@ use CeusMedia\PhpParser\Structure\Trait_;
  */
 Trait CanUseTraits
 {
-	/** @var	array<string,Trait_|string>		$links		... */
+	/** @var array<string,Trait_|string> $usedTraits */
 	protected array $usedTraits		= [];
-
-	/** @var	array		$sees		... */
-	protected array $sees		= [];
 
 	/**
 	 *	Returns list of used traits in this class or trait.
@@ -70,7 +67,7 @@ Trait CanUseTraits
 	 */
 	public function setUsedTrait( Trait_ $trait ): static
 	{
-		$this->usedTraits[$trait->getName()]	= $trait;
+		$this->usedTraits[$trait->getName() ?? '']	= $trait;
 		return $this;
 	}
 

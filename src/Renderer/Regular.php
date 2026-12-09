@@ -27,6 +27,8 @@ namespace CeusMedia\PhpParser\Renderer;
 
 use CeusMedia\PhpParser\Structure\Class_;
 use CeusMedia\PhpParser\Structure\Method_;
+use CeusMedia\PhpParser\Structure\Type_;
+use InvalidArgumentException;
 
 /**
  *	...
@@ -92,7 +94,7 @@ class Regular
 		if( $method->isStatic() )
 			$lines[]	= ' *	@static';
 		foreach( $method->getParameters() as $parameter ){
-			$line	= ' *	@param		'.$parameter->getType();
+			$line	= ' *	@param		'.$this->typeToString( $parameter->getType() );
 			if( $parameter->getDescription() )
 				$line	.= '		'.$parameter->getDescription();
 			$lines[]	= $line;
@@ -106,7 +108,7 @@ class Regular
 		if( NULL !== $method->getReturn() ){
 			$return		= $method->getReturn();
 			$desc		= NULL !== $return->getDescription() ? '		'.$return->getDescription() : '';
-			$lines[]	= ' *	@return		'.$return->getType().$desc;
+			$lines[]	= ' *	@return		'.$this->typeToString( $return->getType() ).$desc;
 		}
 		$lines[] = ' */';
 
@@ -117,7 +119,7 @@ class Regular
 			'function '.$method->getName().'(',
 //			$parameters ? ' '.$parameters.' ' : '',
 			')',
-			NULL !== $method->getReturn() ? ': '.$method->getReturn()->getType() : '',
+			NULL !== $method->getReturn() ? ': '.$this->typeToString( $method->getReturn()->getType() ) : '',
 		] );
 		$lines[]	= '{';
 		$lines[]	= join( $this->indentLines( $method->getSourceCode() ) );
@@ -182,5 +184,16 @@ class Regular
 		if( NULL !== $description )
 			$parts[]	= $description;
 		return join( $parts );
+	}
+
+	protected function typeToString( mixed $type ): string
+	{
+		if( NULL === $type )
+			return '';
+		if( is_string( $type ) )
+			return $type;
+		if( $type instanceof Type_ )
+			return $type->toString();
+		throw new InvalidArgumentException( 'Cannot render type value of '.get_debug_type( $type ) );
 	}
 }

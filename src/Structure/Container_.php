@@ -47,9 +47,13 @@ class Container_
 {
 	/** @var	array<string,File_>		$files  */
 	protected array $files					= [];
+	/** @var array<string,Class_> */
 	protected array $classIdList			= [];
+	/** @var array<string,array<string,array<string,Class_>>> */
 	protected array $classNameList			= [];
+	/** @var array<string,Interface_> */
 	protected array $interfaceIdList		= [];
+	/** @var array<string,array<string,array<string,Interface_>>> */
 	protected array $interfacesNameList		= [];
 
 	/**
@@ -66,8 +70,8 @@ class Container_
 		if( !isset( $this->classNameList[$className] ) )
 			throw new DomainException( 'Unknown class "'.$className.'"' );
 		$list	= $this->classNameList[$className];
-		$category	= $relatedArtefact->getCategory();
-		$package	= $relatedArtefact->getPackage();
+		$category	= $relatedArtefact->getCategory() ?? '';
+		$package	= $relatedArtefact->getPackage() ?? '';
 
 		//  found Class in same Category same PackageADT_PHP_
 		if( isset( $list[$category][$package] ) )
@@ -76,11 +80,13 @@ class Container_
 
 		//  found Class in same Category but different Package
 		if( isset( $list[$category] ) )
-			//  this is a Guess: return Data Object of guessed Class
-			return array_shift( $list[$category] );
+			foreach( $list[$category] as $class )
+				return $class;
 
-		$firstCategory	= array_shift( $list );
-		return array_shift( $firstCategory );
+		foreach( $list as $classes )
+			foreach( $classes as $class )
+				return $class;
+		throw new DomainException( 'No class candidates for "'.$className.'"' );
 	}
 
 	public function & getClassFromId( string $id ): Class_
@@ -131,8 +137,8 @@ class Container_
 		if( !isset( $this->interfacesNameList[$interfaceName] ) )
 			throw new DomainException( 'Unknown interface "'.$interfaceName.'"' );
 		$list		= $this->interfacesNameList[$interfaceName];
-		$category	= $relatedArtefact->getCategory();
-		$package	= $relatedArtefact->getPackage();
+		$category	= $relatedArtefact->getCategory() ?? '';
+		$package	= $relatedArtefact->getPackage() ?? '';
 
 		//  found Interface in same Category same Package
 		if( isset( $list[$category][$package] ) )
@@ -141,11 +147,13 @@ class Container_
 
 		//  found Interface in same Category but different Package
 		if( isset( $list[$category] ) )
-			//  this is a Guess: return Data Object of guessed Interface
-			return array_shift( $list[$category] );
+			foreach( $list[$category] as $interface )
+				return $interface;
 
-		$firstCategory	= array_shift( $list );
-		return array_shift( $firstCategory );
+		foreach( $list as $interfaces )
+			foreach( $interfaces as $interface )
+				return $interface;
+		throw new DomainException( 'No interface candidates for "'.$interfaceName.'"' );
 	}
 
 	public function hasFile( string $fileName ): bool
@@ -169,7 +177,7 @@ class Container_
 				$category	= $class->getCategory() ?? $defaultCategory;
 				$package	= $class->getPackage() ?? $defaultPackage;
 				$name		= $class->getName();
-				$this->classNameList[$name][$category][$package]	= $class;
+				$this->classNameList[$name ?? ''][$category][$package]	= $class;
 				$this->classIdList[$class->getId()]	= $class;
 			}
 		}
@@ -191,12 +199,13 @@ class Container_
 				$category	= $interface->getCategory() ?? $defaultCategory;
 				$package	= $interface->getPackage() ?? $defaultPackage;
 				$name		= $interface->getName();
-				$this->interfacesNameList[$name][$category][$package]	= $interface;
+				$this->interfacesNameList[$name ?? ''][$category][$package]	= $interface;
 				$this->interfaceIdList[$interface->getId()]	= $interface;
 			}
 		}
 	}
 
+	/** @param array<string,string> $config */
 	public function load( array $config ): self
 	{
 		if( '' !== ( $config['creator.file.data.archive'] ?? '' ) ){
@@ -228,7 +237,7 @@ class Container_
 			$reader	= new FileReader( $uri );
 			if( $reader->exists() ){
 				/** @var Container_ $data */
-				$data	= unserialize( $reader->readString() ?? 'N;' );
+				$data	= unserialize( $reader->readString() );
 				return $data;
 			}
 		}
@@ -238,7 +247,7 @@ class Container_
 	/**
 	 *	Stores collected File/Class Data as Serial File or Archive File.
 	 *	@access		protected
-	 *	@param		array		$config		Collected File / Class Data
+	 *	@param		array<string,string>	$config	Collected File / Class Data
 	 *	@return		void
 	 *	@todo		refactor, extract config
 	 */

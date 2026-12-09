@@ -37,16 +37,16 @@ namespace CeusMedia\PhpParser\Structure\Traits;
  */
 Trait HasLinks
 {
-	/** @var	array		$links		... */
+	/** @var list<string> $links */
 	protected array $links		= [];
 
-	/** @var	array		$sees		... */
+	/** @var list<string> $sees */
 	protected array $sees		= [];
 
 	/**
 	 *	Returns list of links.
 	 *	@access		public
-	 *	@return		array			List of links
+	 *	@return		list<string>		List of links
 	 */
 	public function getLinks(): array
 	{
@@ -56,7 +56,7 @@ Trait HasLinks
 	/**
 	 *	Returns list of see-also-references.
 	 *	@access		public
-	 *	@return		array		List of see-also-references
+	 *	@return		list<string>	List of see-also-references
 	 */
 	public function getSees(): array
 	{

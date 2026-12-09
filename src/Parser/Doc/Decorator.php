@@ -29,13 +29,18 @@ declare(strict_types=1);
 namespace CeusMedia\PhpParser\Parser\Doc;
 
 use CeusMedia\PhpParser\Structure\Class_;
+use CeusMedia\PhpParser\Structure\Author_;
 use CeusMedia\PhpParser\Structure\Data\DocBlock as DocBlockData;
 use CeusMedia\PhpParser\Structure\File_;
 use CeusMedia\PhpParser\Structure\Function_;
 use CeusMedia\PhpParser\Structure\Interface_;
+use CeusMedia\PhpParser\Structure\License_;
 use CeusMedia\PhpParser\Structure\Method_;
+use CeusMedia\PhpParser\Structure\Parameter_;
 use CeusMedia\PhpParser\Structure\Return_;
+use CeusMedia\PhpParser\Structure\Throws_;
 use CeusMedia\PhpParser\Structure\Trait_;
+use CeusMedia\PhpParser\Structure\Trigger_;
 
 /**
  *	...
@@ -134,8 +139,8 @@ class Decorator
 						switch( $key ){
 							case 'param':
 								if( $codeData instanceof Function_ ){
-									foreach( $codeData->getParameters() as $parameter ){
-										if( $parameter->getName() == $itemKey ){
+                                   foreach( $codeData->getParameters() as $parameter ){
+										if( $itemValue instanceof Parameter_ && $parameter->getName() == $itemKey ){
 											$parameter->merge( $itemValue );
 										}
 									}
@@ -146,18 +151,18 @@ class Decorator
 					//  value is normal list of objects or strings
 					else{
 						switch( $key ){
-							case 'license':		$codeData->setLicense( $itemValue ); break;
-							case 'copyright':	$codeData->setCopyright( $itemValue ); break;
-							case 'author':		$codeData->setAuthor( $itemValue ); break;
-							case 'link':		$codeData->setLink( $itemValue ); break;
-							case 'see':			$codeData->setSee( $itemValue ); break;
-							case 'deprecated':	$codeData->setDeprecation( $itemValue ); break;
-							case 'todo':		$codeData->setTodo( $itemValue ); break;
+							case 'license':		if( $itemValue instanceof License_ ) $codeData->setLicense( $itemValue ); break;
+							case 'copyright':	if( is_string( $itemValue ) ) $codeData->setCopyright( $itemValue ); break;
+							case 'author':		if( $itemValue instanceof Author_ ) $codeData->setAuthor( $itemValue ); break;
+							case 'link':		if( is_string( $itemValue ) ) $codeData->setLink( $itemValue ); break;
+							case 'see':			if( is_string( $itemValue ) ) $codeData->setSee( $itemValue ); break;
+							case 'deprecated':	if( is_string( $itemValue ) ) $codeData->setDeprecation( $itemValue ); break;
+							case 'todo':		if( is_string( $itemValue ) ) $codeData->setTodo( $itemValue ); break;
 						}
 						if( $codeData instanceof Class_ ){
 							switch( $key ){
-								case 'implements':	$codeData->setImplementedInterfaceName( $itemValue ); break;
-								case 'uses':		$codeData->setUsedClassName( $itemValue ); break;
+								case 'implements':	if( is_string( $itemValue ) ) $codeData->setImplementedInterfaceName( $itemValue ); break;
+								case 'uses':		if( is_string( $itemValue ) ) $codeData->setUsedClassName( $itemValue ); break;
 							}
 						}
 						else if( $codeData instanceof Interface_ ){
@@ -168,8 +173,8 @@ class Decorator
 						}
 						else if( $codeData instanceof Function_ ){
 							switch( $key ){
-								case 'throws':		$codeData->setThrows( $itemValue ); break;
-								case 'trigger':		$codeData->setTrigger( $itemValue ); break;
+								case 'throws':		if( $itemValue instanceof Throws_ ) $codeData->setThrows( $itemValue ); break;
+								case 'trigger':		if( $itemValue instanceof Trigger_ ) $codeData->setTrigger( $itemValue ); break;
 							}
 						}
 					}

@@ -94,14 +94,11 @@ class RegularTest extends TestCase
 		$data		= $parser->parseFile( $this->fileName, $this->path );
 		$this->assertInstanceOf( File_::class, $data );
 
-		$creation	= is_array( $data->getClasses() );
-		$this->assertTrue(  $creation );
+		$this->assertNotEmpty( $data->getClasses() );
 
-		$creation	= is_array( $data->getFunctions() );
-		$this->assertTrue( $creation );
+		$this->assertNotEmpty( $data->getFunctions() );
 
-		$creation	= is_array( $data->getTodos() );
-		$this->assertTrue( $creation );
+		$this->assertSame( [], $data->getTodos() );
 	}
 
 	/**
@@ -191,8 +188,7 @@ class RegularTest extends TestCase
 	 */
 	public function testParseFileFileDataAuthor(): void
 	{
-		$creation	= is_array( $this->data->getAuthors() );
-		$this->assertTrue( $creation );
+		$this->assertNotEmpty( $this->data->getAuthors() );
 
 		$assertion	= array(
 			new Author_( 'Test Writer 1', 'test1@writer.tld' ),
@@ -233,8 +229,7 @@ class RegularTest extends TestCase
 	 */
 	public function testParseFileFileDataCopyright(): void
 	{
-		$creation	= is_array( $this->data->getCopyrights() );
-		$this->assertTrue( $creation );
+		$this->assertNotEmpty( $this->data->getCopyrights() );
 
 		$assertion	= array(
 			'2007 Test Writer 1',
@@ -251,8 +246,7 @@ class RegularTest extends TestCase
 	 */
 	public function testParseFileFileDataLicense(): void
 	{
-		$creation	= is_array( $this->data->getLicenses() );
-		$this->assertTrue( $creation );
+		$this->assertNotEmpty( $this->data->getLicenses() );
 
 		$assertion	= array(
 			new License_( 'TestLicense 1', 'https://test.licence.org/test1.txt' ),
@@ -269,8 +263,7 @@ class RegularTest extends TestCase
 	 */
 	public function testParseFileFileDataSee(): void
 	{
-		$creation	= is_array( $this->data->getSees() );
-		$this->assertTrue( $creation );
+		$this->assertNotEmpty( $this->data->getSees() );
 
 		$assertion	= array(
 			'https://sub.domain.tld/1',
@@ -287,8 +280,7 @@ class RegularTest extends TestCase
 	 */
 	public function testParseFileFileDataLink(): void
 	{
-		$creation	= is_array( $this->data->getLinks() );
-		$this->assertTrue( $creation );
+		$this->assertNotEmpty( $this->data->getLinks() );
 
 		$assertion	= array(
 			'https://sub.domain.tld/test1',
@@ -309,8 +301,7 @@ class RegularTest extends TestCase
 	 */
 	public function testParseFileFileDataFunction(): void
 	{
-		$creation	= is_array( $this->data->getFunctions() );
-		$this->assertTrue( $creation );
+		$this->assertNotEmpty( $this->data->getFunctions() );
 
 		$assertion	= 'doSomething';
 		$creation	= $this->function->getName();
@@ -339,8 +330,7 @@ class RegularTest extends TestCase
 	 */
 	public function testParseFileFileDataFunctionParam(): void
 	{
-		$creation	= is_array( $this->function->getParameters() );
-		$this->assertTrue( $creation );
+		$this->assertNotEmpty( $this->function->getParameters() );
 
 		$assertion	= 3;
 		$creation	= count( $this->function->getParameters() );
@@ -398,8 +388,7 @@ class RegularTest extends TestCase
 	 */
 	public function testParseFileFileDataFunctionThrows(): void
 	{
-		$creation	= is_array( $this->function->getThrows() );
-		$this->assertTrue( $creation );
+		$this->assertNotEmpty( $this->function->getThrows() );
 
 		$assertion	= array(
 			new Throws_( 'Exception', 'if something went unexpectedly wrong' ),
@@ -416,8 +405,7 @@ class RegularTest extends TestCase
 	 */
 	public function testParseFileFileDataFunctionAuthor(): void
 	{
-		$creation	= is_array( $this->function->getAuthors() );
-		$this->assertTrue( $creation );
+		$this->assertNotEmpty( $this->function->getAuthors() );
 
 		$assertion	= array(
 			new Author_( 'Test Writer 3', 'test3@writer.tld' ),
@@ -463,8 +451,7 @@ class RegularTest extends TestCase
 	 */
 	public function testParseFileClassData(): void
 	{
-		$creation	= is_array( $this->data->getClasses() );
-		$this->assertTrue( $creation );
+		$this->assertNotEmpty( $this->data->getClasses() );
 	}
 
 	/**
@@ -532,8 +519,7 @@ class RegularTest extends TestCase
 	 */
 	public function testParseFileClassDataImplements(): void
 	{
-		$creation	= is_array( $this->class->getImplementedInterfaces() );
-		$this->assertTrue( $creation );
+		$this->assertNotEmpty( $this->class->getImplementedInterfaces() );
 
 		$assertion	= array_combine( array( 'Beta', 'Gamma' ), array( 'Beta', 'Gamma' ) );
 		$creation	= $this->class->getImplementedInterfaces();
@@ -547,8 +533,7 @@ class RegularTest extends TestCase
 	 */
 	public function testParseFileClassDataAuthor(): void
 	{
-		$creation	= is_array( $this->class->getAuthors() );
-		$this->assertTrue( $creation );
+		$this->assertNotEmpty( $this->class->getAuthors() );
 
 		$assertion	= array(
 			new Author_( 'Test Writer 1', 'test1@writer.tld' ),
@@ -589,8 +574,7 @@ class RegularTest extends TestCase
 	 */
 	public function testParseFileClassDataCopyright(): void
 	{
-		$creation	= is_array( $this->class->getCopyrights() );
-		$this->assertTrue( $creation );
+		$this->assertNotEmpty( $this->class->getCopyrights() );
 
 		$assertion	= array(
 			'2007 Test Writer 1',
@@ -607,8 +591,7 @@ class RegularTest extends TestCase
 	 */
 	public function testParseFileClassDataLicense(): void
 	{
-		$creation	= is_array( $this->class->getLicenses() );
-		$this->assertTrue( $creation );
+		$this->assertNotEmpty( $this->class->getLicenses() );
 
 		$assertion	= array(
 			new License_( 'TestLicense 1', 'https://test.licence.org/test1.txt' ),
@@ -625,8 +608,7 @@ class RegularTest extends TestCase
 	 */
 	public function testParseFileClassDataSee(): void
 	{
-		$creation	= is_array( $this->class->getSees() );
-		$this->assertTrue( $creation );
+		$this->assertNotEmpty( $this->class->getSees() );
 
 		$assertion	= array(
 			'https://sub.domain.tld/1',
@@ -643,8 +625,7 @@ class RegularTest extends TestCase
 	 */
 	public function testParseFileClassDataLink(): void
 	{
-		$creation	= is_array( $this->class->getLinks() );
-		$this->assertTrue( $creation );
+		$this->assertNotEmpty( $this->class->getLinks() );
 
 		$assertion	= array(
 			'https://sub.domain.tld/test1',
@@ -668,8 +649,7 @@ class RegularTest extends TestCase
 	 */
 	public function testParseFileClassDataMethod()
 	{
-		$creation	= is_array( $this->class->getMethods() );
-		$this->assertTrue( $creation );
+		$this->assertNotEmpty( $this->class->getMethods() );
 
 		$assertion	= '__construct';
 		$creation	= $this->method1->getName();
@@ -727,8 +707,7 @@ class RegularTest extends TestCase
 	 */
 	public function testParseFileClassDataMethodParam()
 	{
-		$creation	= is_array( $this->method1->getParameters() );
-		$this->assertTrue( $creation );
+		$this->assertNotEmpty( $this->method1->getParameters() );
 
 		$assertion	= 4;
 		$creation	= count( $this->method1->getParameters() );
@@ -798,8 +777,7 @@ class RegularTest extends TestCase
 	 */
 	public function testParseFileClassDataMethodThrows()
 	{
-		$creation	= is_array( $this->method1->getThrows() );
-		$this->assertTrue( $creation );
+		$this->assertNotEmpty( $this->method1->getThrows() );
 
 		$assertion	= array(
 			new Throws_( 'LogicException', 'if something without logic is happening' ),
@@ -816,8 +794,7 @@ class RegularTest extends TestCase
 	 */
 	public function testParseFileClassDataMethodAuthor()
 	{
-		$creation	= is_array( $this->method1->getAuthors() );
-		$this->assertTrue( $creation );
+		$this->assertNotEmpty( $this->method1->getAuthors() );
 
 		$assertion	= array(
 			new Author_( 'Test Writer 5', 'test5@writer.tld' ),

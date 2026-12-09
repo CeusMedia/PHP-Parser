@@ -78,10 +78,10 @@ class Trait_
 	use HasTodos;
 	use MaybeDeprecated;
 
-	/** @var	array				$usedBy		List of classes using this trait */
+	/** @var array<string,Class_|string> */
 	protected array $usedByClasses	= [];
 
-	/** @var	array				$usedBy		List of traits using this trait */
+	/** @var array<string,Trait_|string> */
 	protected array $usedByTraits	= [];
 
 	/**
@@ -184,7 +184,7 @@ class Trait_
 
 	public function setUsingClass( Class_ $class ): self
 	{
-		$this->usedByClasses[$class->getName()]	= $class;
+		$this->usedByClasses[$class->getName() ?? '']	= $class;
 		return $this;
 	}
 
@@ -196,7 +196,7 @@ class Trait_
 
 	public function setUsingTrait( Trait_ $trait ): self
 	{
-		$this->usedByTraits[$trait->getName()]	= $trait;
+		$this->usedByTraits[$trait->getName() ?? '']	= $trait;
 		return $this;
 	}
 

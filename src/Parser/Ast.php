@@ -61,7 +61,6 @@ use PhpParser\Node\Stmt\Trait_ as TraitNode;
 use PhpParser\ParserFactory;
 use PhpParser\PrettyPrinter\Standard;
 use InvalidArgumentException;
-use RuntimeException;
 
 class Ast
 {
@@ -82,8 +81,6 @@ class Ast
 	public function parseFile( string $fileName, string $innerPath ): File_
 	{
 		$source		= FileReader::load( $fileName );
-		if( !is_string( $source ) )
-			throw new RuntimeException( 'Cannot read PHP source file: '.$fileName );
 		$this->sourceCode	= $source;
 		$this->sourceLineStarts	= [0];
 		$sourceLength	= strlen( $source );
@@ -605,7 +602,7 @@ class Ast
 		return $offset - $this->sourceLineStarts[$lower] + 1;
 	}
 
-	/** @return array<string> */
+	/** @return list<string> */
 	protected function sourceLines( Node $node ): array
 	{
 		$start	= $node->getStartFilePos();

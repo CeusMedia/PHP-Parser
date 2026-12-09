@@ -35,6 +35,7 @@ use CeusMedia\PhpParser\Exception\MergeException;
 use CeusMedia\PhpParser\Parser\Doc\Regular as DocParser;
 use CeusMedia\PhpParser\Parser\Doc\Decorator as DocDecorator;
 use CeusMedia\PhpParser\Structure\File_;
+use CeusMedia\PhpParser\Structure\Member_;
 use CeusMedia\PhpParser\Structure\Class_;
 use CeusMedia\PhpParser\Structure\Enum_;
 use CeusMedia\PhpParser\Structure\Interface_;
@@ -45,6 +46,7 @@ use CeusMedia\PhpParser\Structure\Variable_;
 use CeusMedia\PhpParser\Structure\Function_;
 use CeusMedia\PhpParser\Structure\Method_;
 use CeusMedia\PhpParser\Structure\Parameter_;
+use CeusMedia\PhpParser\Structure\Data\DocBlock;
 #use CeusMedia\PhpParser\Structure\Author_;
 #use CeusMedia\PhpParser\Structure\License_;
 use CeusMedia\PhpParser\Structure\Return_;
@@ -70,7 +72,9 @@ class Regular
 	protected string $regexVariable	= '@^(?P<modifiers>(?:(?:static|protected|private|public|var|readonly)\s+)+)(?:(?P<type>.*?)\s+)?\$(?P<name>\w+)(?:\s*=\s*(?P<default>.*?))?\s*;?$@i';
 	protected string $regexConstant	= '@^(?:final\s+)?(?:(public|protected|private)\s+)?const\s+(?:(\??[\w\\\\]+(?:[|&][\w?\\\\]+)*)\s+)?(\w+)\s*=\s*(.+);$@';
 	protected string $regexUse		= '@^(use\s+)(.+)$@';
+	/** @var array<string,Member_|Variable_> */
 	protected array $varBlocks		= [];
+	/** @var list<DocBlock> */
 	protected array $openBlocks		= [];
 	protected int $lineNumber		= 0;
 
@@ -110,7 +114,7 @@ class Regular
 		$openClass		= FALSE;
 		$function		= NULL;
 		$functionName	= NULL;
-		/** @var array<string,array<int,string>> $functionBody */
+		/** @var array<string,list<string>> $functionBody */
 		$functionBody	= [];
 		$file			= new File_;
 		$file->setBasename( basename( $fileName ) );
@@ -145,8 +149,10 @@ class Regular
 					$this->openBlocks[]	= $this->docParser->parseBlock( join( PHP_EOL, $list ) );
 					if( NULL === $fileBlock && NULL === $class ){
 						$fileBlock	= array_shift( $this->openBlocks );
-						array_unshift( $this->openBlocks, $fileBlock );
-						$this->docDecorator->decorateCodeDataWithDocData( $file, $fileBlock );
+						if( $fileBlock instanceof DocBlock ){
+							array_unshift( $this->openBlocks, $fileBlock );
+							$this->docDecorator->decorateCodeDataWithDocData( $file, $fileBlock );
+						}
 					}
 				}
 				continue;
@@ -249,7 +255,7 @@ class Regular
 			$file->addClass( $class );
 		else if( $class instanceof Trait_ )
 			$file->addTrait( $class );
-		else if( $class instanceof Interface_ )
+		else
 			$file->addInterface( $class );
 	}
 
@@ -272,7 +278,7 @@ class Regular
 	 *	Parses a Class Signature and returns collected Information.
 	 *	@access		protected
 	 *	@param		File_				$parent			File Object of current Class
-	 *	@param		array				$matches		Matches of RegEx
+	 *	@param		array<int|string,string>	$matches	Matches of RegEx
 	 *	@return		Interface_|Class_|Trait_
 	 */
 	protected function parseClassOrInterfaceOrTrait( File_ $parent, array $matches ): Class_|Interface_|Trait_
@@ -331,7 +337,7 @@ class Regular
 	 *	Parses a Function Signature and returns collected Information.
 	 *	@access		protected
 	 *	@param		File_				$parent			Parent File Data Object
-	 *	@param		array				$matches		Matches of RegEx
+	 *	@param		array<int|string,string>	$matches	Matches of RegEx
 	 *	@return		Function_
 	 */
 	protected function parseFunction( File_ $parent, array $matches ): Function_
@@ -339,7 +345,7 @@ class Regular
 		$function	= new Function_( $matches[6] );
 		$function->setParent( $parent );
 		$function->setLine( $this->lineNumber );
-		if( isset( $matches[8] ) )
+		if( isset( $matches[8], $matches[9] ) )
 			$function->setReturn( new Return_( rtrim( trim( $matches[9] ), ';' ) ) );
 
 		if( '' !== trim( $matches[7] ) ){
@@ -362,12 +368,12 @@ class Regular
 	 *	Parses a Class Member Signature and returns collected Information.
 	 *	@access		protected
 	 *	@param		Class_|Interface_|Trait_	$parent			Parent Class Data Object
-	 *	@param		array						$matches		Matches of RegEx
-	 *	@param		mixed|NULL					$docBlock		Variable data object from Doc Parser
+	 *	@param		array<int|string,string>	$matches	Matches of RegEx
+	 *	@param		Member_|Variable_|NULL	$docBlock	Variable data object from Doc Parser
 	 *	@return		Property_
 	 *	@throws		MergeException
 	 */
-	protected function parseMember( Class_|Interface_|Trait_ $parent, array $matches, mixed $docBlock = NULL ): Property_
+	protected function parseMember( Class_|Interface_|Trait_ $parent, array $matches, Member_|Variable_|NULL $docBlock = NULL ): Property_
 	{
 		$variable			= new Property_( $matches['name'] );
 		$variable->setParent( $parent );
@@ -395,6 +401,7 @@ class Regular
 		return $variable;
 	}
 
+	/** @param array<int|string,string> $matches */
 	protected function parseConstant( Class_|Trait_|Interface_ $parent, array $matches ): Constant_
 	{
 		$member	= new Constant_( $matches[3] );
@@ -412,7 +419,7 @@ class Regular
 	 *	Parses a Method Signature and returns collected Information.
 	 *	@access		protected
 	 *	@param		Class_|Interface_|Trait_	$parent			Parent Class or Interface or trait Data Object
-	 *	@param		array				$matches		Matches of RegEx
+	 *	@param		array<int|string,string>	$matches	Matches of RegEx
 	 *	@return		Method_
 	 */
 	protected function parseMethod( Class_|Interface_|Trait_ $parent, array $matches ): Method_
@@ -467,7 +474,7 @@ class Regular
 	 *	Parses a Function/Method Signature Parameters and returns collected Information.
 	 *	@access		protected
 	 *	@param		Function_			$parent			Parent Function or Method Data Object
-	 *	@param		array				$matches		Matches of RegEx
+	 *	@param		array<int|string,string>	$matches	Matches of RegEx
 	 *	@return		Parameter_
 	 */
 	protected function parseParameter( Function_ $parent, array $matches ): Parameter_
@@ -521,6 +528,7 @@ class Regular
 		return $result;
 	}
 
+	/** @return list<string> */
 	protected function splitTopLevelCommas( string $parameters ): array
 	{
 		$parts		= [];

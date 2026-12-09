@@ -15,6 +15,7 @@ class Attribute_
 	/** @var array<int|string, string> */
 	protected array $arguments;
 
+	/** @param array<int|string,string> $arguments */
 	public function __construct( protected string $name, array $arguments = [] )
 	{
 		$this->arguments	= $arguments;

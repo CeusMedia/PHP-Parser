@@ -45,7 +45,7 @@ Trait CanExtendClass
 	/**
 	 *	Returns list of used traits in this class or trait.
 	 *	@access		public
-	 *	@return		Class_|string|NULL>					Extended class
+	 *	@return		Class_|string|NULL				Extended class
 	 */
 	public function getExtendedClass(): Class_|string|NULL
 	{

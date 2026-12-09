@@ -43,10 +43,15 @@ class Category_
 {
 	use HasParent;
 
+	/** @var array<string,Category_> */
 	protected array $categories		= [];
+	/** @var array<string,Class_> */
 	protected array $classes		= [];
+	/** @var array<string,Interface_> */
 	protected array $interfaces		= [];
+	/** @var array<string,Trait_> */
 	protected array $traits			= [];
+	/** @var array<string,Package_> */
 	protected array $packages		= [];
 	protected string $label			= '';
 
@@ -70,7 +75,7 @@ class Category_
 	 */
 	public function addClass( Class_ $class ): self
 	{
-		$this->classes[$class->getName()]	= $class;
+		$this->classes[$class->getName() ?? '']	= $class;
 		return $this;
 	}
 
@@ -82,7 +87,7 @@ class Category_
 	 */
 	public function addInterface( Interface_ $interface ): self
 	{
-		$this->interfaces[$interface->getName()]	= $interface;
+		$this->interfaces[$interface->getName() ?? '']	= $interface;
 		return $this;
 	}
 
@@ -94,7 +99,7 @@ class Category_
 	 */
 	public function addTrait( Trait_ $trait ): self
 	{
-		$this->traits[$trait->getName()]	= $trait;
+		$this->traits[$trait->getName() ?? '']	= $trait;
 		return $this;
 	}
 
@@ -118,7 +123,7 @@ class Category_
 
 	/**
 	 *	Returns list of classes within this category.
-	 *	@return		array<Class_>
+	 *	@return		array<string,Class_>
 	 */
 	public function getClasses(): array
 	{
@@ -157,7 +162,7 @@ class Category_
 
 	/**
 	 *	Returns list of interfaces within this category.
-	 *	@return		array<Interface_>
+	 *	@return		array<string,Interface_>
 	 */
 	public function getInterfaces(): array
 	{
@@ -196,7 +201,7 @@ class Category_
 	/**
 	 *	Returns Map of nested Packages.
 	 *	@access		public
-	 *	@return		array
+	 *	@return		array<string,Package_>
 	 */
 	public function getPackages(): array
 	{
@@ -205,7 +210,7 @@ class Category_
 
 	/**
 	 *	Returns list of traits within this category.
-	 *	@return		array<Trait_>
+	 *	@return		array<string,Trait_>
 	 */
 	public function getTraits(): array
 	{

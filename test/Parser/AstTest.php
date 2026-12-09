@@ -352,8 +352,6 @@ PHP );
 			$this->assertSame( TypeKind::NULLABLE, $method->getReturn()?->getStructuredType()?->kind );
 			$state	= $file->getClass( 'Structured\\State' );
 			$this->assertInstanceOf( Enum_::class, $state );
-			if( !$state instanceof Enum_ )
-				return;
 			$this->assertSame( TypeKind::NAMED, $state->getBackingTypeStructure()?->kind );
 			$this->assertSame( 'PhpParser\\Node\\Scalar\\String_', $state->getCaseObjects()['Active']->getValueExpression()?->getKind() );
 		}
