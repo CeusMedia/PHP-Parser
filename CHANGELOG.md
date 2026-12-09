@@ -1,4 +1,4 @@
-## 0.6.0 (Unreleased)
+## 0.6.0 (2026-12-09)
 
 - Require PHP 8.5 and update the parser/runtime dependencies for the PHP 8.5 branch.
 - Update `nikic/php-parser` to 5.10 and CeusMedia Common and DocCreator to 1.2.
